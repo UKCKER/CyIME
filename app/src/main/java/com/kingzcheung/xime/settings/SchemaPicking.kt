@@ -29,9 +29,21 @@ object SchemaPicking {
      */
     fun schemeRow(offeredOrdered: List<SchemaInfo>, current: SchemaInfo): List<SchemaInfo> {
         val layoutId = current.profile.layout.id
-        return offeredOrdered.filter { it.profile.mode == InputMode.KEYBOARD && it.profile.language == current.profile.language &&
+        val compatible = offeredOrdered.filter { it.profile.mode == InputMode.KEYBOARD && it.profile.language == current.profile.language &&
             (it.schemaId == current.schemaId || InputProfileSelection.offers(it, layoutId, offeredOrdered)) }
             .distinctBy { it.schemaId }
+
+        // Expose only the requested one-tap bridge between 9-key full Pinyin and 26-key Xiahe Shuangpin.
+        val pairedId = when (current.schemaId) {
+            "t9_pinyin" -> "double_pinyin_flypy"
+            "double_pinyin_flypy" -> "t9_pinyin"
+            else -> return compatible
+        }
+        val paired = offeredOrdered.firstOrNull {
+            it.schemaId == pairedId && it.profile.mode == InputMode.KEYBOARD &&
+                it.profile.language == current.profile.language
+        } ?: return compatible
+        return (compatible + paired).distinctBy { it.schemaId }
     }
 
     /** 启用关着的方案：组合（如小鹤 14 键）连同它需要的双拼和 14 键一起启用，并打开方案的语言。读写文件，在 IO 线程调用。 */
