@@ -318,8 +318,12 @@ android {
         abi {
             isEnable = true
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
-            isUniversalApk = true
+            // CI can request one device ABI for a compact installable artifact.
+            // Normal local/release builds keep all ABI splits plus the universal APK.
+            val requestedApkAbi = providers.gradleProperty("apkAbi").orNull
+            include(*(requestedApkAbi?.let { listOf(it) }
+                ?: listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")).toTypedArray())
+            isUniversalApk = requestedApkAbi == null
         }
     }
 }
