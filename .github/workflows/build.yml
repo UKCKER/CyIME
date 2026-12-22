@@ -1,4 +1,4 @@
-﻿name: Build and Test APK
+name: Build and Test APK
 
 on:
   push:
@@ -92,19 +92,18 @@ jobs:
           retention-days: 7
           
       # Unit-test failures must remain visible, but should not prevent a usable debug APK.
-      - name: Build Debug APKs
+      - name: Build ARM64 Debug APK
         if: ${{ !cancelled() }}
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleDebug -PapkAbi=arm64-v8a --no-daemon
 
       - name: Build Plugin XIPKs
         run: bash scripts/build-plugins.sh
 
-      - name: Upload Debug APKs
+      - name: Upload ARM64 APK
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: debug-apks
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            build/plugin-release/*.xipk
+          name: cyime-arm64-debug-apk
+          path: app/build/outputs/apk/debug/CyIME-*-debug-arm64-v8a.apk
+          if-no-files-found: error
           retention-days: 7
