@@ -18,12 +18,18 @@ class SchemaPickingTest {
         InputProfiles.updateInstalled(emptyList())
     }
 
-    /** 用户 11-23：关了小鹤双拼键盘里还显示；多出用不到的五笔、仓颉。关着的方案（随包的也一样）不列。 */
-    @Test fun onlyEnabledSchemesAreListed() {
+    /** 只额外列出当前九键/小鹤配对的另一项供一键启用；其他关闭的方案仍不列。 */
+    @Test fun onlyThePairedT9OrFlypySchemeIsShownWhenDisabled() {
         val ids = SchemaPicking.offered(installed, enabled).map { it.schemaId }
         assertEquals(enabled.sorted(), ids.sorted())
-        val turnedOff = SchemaPicking.offered(installed, enabled - "double_pinyin_flypy").map { it.schemaId }
-        assertFalse("关掉的小鹤双拼不该再列", "double_pinyin_flypy" in turnedOff)
+
+        val t9Only = SchemaPicking.offered(installed, enabled - "double_pinyin_flypy").map { it.schemaId }
+        assertTrue("九键当前启用时，应能一键启用小鹤双拼", "double_pinyin_flypy" in t9Only)
+        assertFalse("其他关闭的五笔仍不列", "wubi86" in t9Only)
+
+        val flypyOnly = SchemaPicking.offered(installed, listOf("double_pinyin_flypy")).map { it.schemaId }
+        assertTrue("小鹤双拼当前启用时，应能一键切回九键", "t9_pinyin" in flypyOnly)
+        assertFalse("其他关闭的仓颉仍不列", "cyime_cangjie" in flypyOnly)
     }
 
     @Test fun keyboardPanelAndSettingsShowTheSameSchemeRow() {
