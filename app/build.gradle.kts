@@ -137,7 +137,10 @@ android {
 
         // NDK 配置
         ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            // Keep native libraries aligned with the ABI selected for CI APK builds.
+            val requestedApkAbi = providers.gradleProperty("apkAbi").orNull
+            abiFilters += (requestedApkAbi?.let { listOf(it) }
+                ?: listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
         }
 
         // 构建信息
