@@ -137,10 +137,9 @@ android {
 
         // NDK 配置
         ndk {
-            // Keep native libraries aligned with the ABI selected for CI APK builds.
-            val requestedApkAbi = providers.gradleProperty("apkAbi").orNull
-            abiFilters += (requestedApkAbi?.let { listOf(it) }
-                ?: listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+            // A single-ABI CI build disables ABI splits and filters native compilation here.
+            // Android Gradle Plugin forbids combining ndk.abiFilters with splits.abi filters.
+            providers.gradleProperty("apkAbi").orNull?.let { abiFilters += it }
         }
 
         // 构建信息
@@ -319,14 +318,14 @@ android {
     // 分架构打包
     splits {
         abi {
-            isEnable = true
-            reset()
-            // CI can request one device ABI for a compact installable artifact.
-            // Normal local/release builds keep all ABI splits plus the universal APK.
+            // CI single-ABI builds use ndk.abiFilters instead; the two mechanisms cannot coexist.
             val requestedApkAbi = providers.gradleProperty("apkAbi").orNull
-            include(*(requestedApkAbi?.let { listOf(it) }
-                ?: listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")).toTypedArray())
-            isUniversalApk = requestedApkAbi == null
+            isEnable = requestedApkAbi == null
+            reset()
+            if (requestedApkAbi == null) {
+                include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+                isUniversalApk = true
+            }
         }
     }
 }
@@ -334,7 +333,9 @@ android {
 android.applicationVariants.all {
     val appName = "CyIME"
     outputs.all {
-        val abi = filters.find { it.filterType.toString() == "ABI" }?.identifier ?: "universal"
+        val abi = filters.find { it.filterType.toString() == "ABI" }?.identifier
+            ?: providers.gradleProperty("apkAbi").orNull
+            ?: "universal"
         val buildLabel = if (buildType.name == "debug") "-debug" else ""
         val edition = if (providers.gradleProperty("bundleModels").orNull == "true") "-full" else ""
         (this as BaseVariantOutputImpl).outputFileName = "$appName-$versionName$edition$buildLabel-$abi.apk"
