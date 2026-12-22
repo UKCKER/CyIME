@@ -11,7 +11,7 @@ internal object NineGridFrame {
     const val ACTION = 0.8f
     /** 九键、笔画左栏：上面三排高是符号面板，最下一排是 !@# 键。 */
     const val SIDE_PANEL_ROWS = 3f
-    /** 九键、笔画最下一排：123 | 空格 | 语言；数字键盘底排的两个模式键也是这么宽。 */
+    /** 九键主键区底排：语言 | 空格 | 123；数字键盘底排的两个模式键也是这么宽。 */
     const val BOTTOM_MODE = 0.8f
     const val BOTTOM_SPACE = 1.8f
     const val BOTTOM_LANGUAGE = 0.8f
