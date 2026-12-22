@@ -175,6 +175,14 @@ class InputProfileSelectorsTest {
         rule.onNodeWithTag("profile-layout-list:list").performScrollToKey("t9")
         rule.onNodeWithTag("panel-layout:t9").performScrollTo().performClick()
         rule.runOnIdle { assertEquals("t9_pinyin", current) }
+
+        // The scheme row exposes the cross-layout bridge: selecting Flypy from T9
+        // changes the active schema to its native 26-key profile, and can switch back.
+        rule.onNodeWithTag("panel-scheme:double_pinyin_flypy").performScrollTo().performClick()
+        rule.runOnIdle { assertEquals("double_pinyin_flypy", current) }
+        rule.onNodeWithTag("panel-layout:qwerty").assertIsSelected()
+        rule.onNodeWithTag("panel-scheme:t9_pinyin").performScrollTo().performClick()
+        rule.runOnIdle { assertEquals("t9_pinyin", current) }
     }
 
     @Test fun concreteDoublePinyinNamesRemainVisibleAndSelectDifferentEntries() {
