@@ -858,7 +858,7 @@ private fun T9KeyboardContent(
                     backgroundColor = specialKeyBackgroundColor, iconColor = specialKeyTextColor,
                     modifier = Modifier.weight(NineGridFrame.BOTTOM_LANGUAGE),
                     onPress = { onKeyPressDown?.invoke("ime_switch") },
-                    shadowEnabled = shadowEnabled, shadowElevation = shadowElevation, shadowShapeRadius = shadowRadius,
+                    shadowEnabled = shadowEnabled, shadowElevation = shadowElevation, shadowShapeRadius = shadowElevation,
                 )
                 // Bottom row: Chinese/English | space | symbol/mode.
 
