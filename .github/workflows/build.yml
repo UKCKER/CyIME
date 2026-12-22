@@ -91,13 +91,16 @@ jobs:
           path: app/build/test-results/testDebugUnitTest/
           retention-days: 7
           
+      # Unit-test failures must remain visible, but should not prevent a usable debug APK.
       - name: Build Debug APKs
+        if: ${{ !cancelled() }}
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Build Plugin XIPKs
         run: bash scripts/build-plugins.sh
 
       - name: Upload Debug APKs
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: debug-apks
