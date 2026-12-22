@@ -15,10 +15,19 @@ import kotlinx.coroutines.withContext
 object SchemaPicking {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    /** [installed] 是装着的方案（含关着的），[enabled] 是启用的方案 ID；只返回启用的（连同它们的组合）。 */
+    /** [installed] 是装着的方案（含关着的），[enabled] 是启用的方案 ID。
+     * 返回启用方案及其组合；九键全拼与小鹤双拼互切所需的另一项若已安装，也单独列出供一键启用。
+     */
     fun offered(installed: List<SchemaInfo>, enabled: Collection<String>): List<SchemaInfo> {
         val installedIds = installed.map { it.schemaId }.toSet()
-        val ids = CyimeInputDefaults.withCompanions(enabled.filter { it in installedIds }.distinct(), installedIds).toSet() + enabled
+        val active = enabled.filter { it in installedIds }.distinct()
+        val bridge = when {
+            "t9_pinyin" in active -> "double_pinyin_flypy"
+            "double_pinyin_flypy" in active -> "t9_pinyin"
+            else -> null
+        }
+        val choices = if (bridge != null && bridge in installedIds) active + bridge else active
+        val ids = CyimeInputDefaults.withCompanions(choices, installedIds).toSet() + enabled
         return installed.filter { it.schemaId in ids }.distinctBy { it.schemaId }
     }
 
