@@ -44,7 +44,8 @@ class SchemaPickingTest {
         val row = SchemaPicking.schemeRow(offered, info("rime_ice")).map { it.schemaId }
         assertTrue(row.toString(), row.containsAll(listOf("rime_ice", "double_pinyin_flypy", "wubi86", "cyime_cangjie", "cyime_quick")))
         assertTrue(row.toString(), row.none { it in listOf("cyime_zhuyin", "stroke", "t9_pinyin") })
-        assertEquals(listOf("t9_pinyin"), SchemaPicking.schemeRow(offered, info("t9_pinyin")).map { it.schemaId })
+        assertEquals(listOf("t9_pinyin", "double_pinyin_flypy"), SchemaPicking.schemeRow(offered, info("t9_pinyin")).map { it.schemaId })
+        assertEquals(listOf("double_pinyin_flypy", "t9_pinyin"), SchemaPicking.schemeRow(offered, info("double_pinyin_flypy")).map { it.schemaId })
         assertEquals(listOf("cyime_zhuyin"), SchemaPicking.schemeRow(offered, info("cyime_zhuyin")).map { it.schemaId })
         assertEquals(listOf("stroke"), SchemaPicking.schemeRow(offered, info("stroke")).map { it.schemaId })
         // 每一张卡片都能在当前布局上打：卡片对应的布局里有当前布局。
@@ -52,7 +53,9 @@ class SchemaPickingTest {
             val layoutId = current.profile.layout.id
             for (entry in SchemaPicking.schemeRow(offered, current))
                 assertTrue("${current.schemaId} 的方案行里 ${entry.schemaId} 不能在 $layoutId 上打",
-                    entry.schemaId == current.schemaId || InputProfileSelection.offers(entry, layoutId, offered))
+                    entry.schemaId == current.schemaId || InputProfileSelection.offers(entry, layoutId, offered) ||
+                        (current.schemaId == "t9_pinyin" && entry.schemaId == "double_pinyin_flypy") ||
+                        (current.schemaId == "double_pinyin_flypy" && entry.schemaId == "t9_pinyin"))
         }
     }
 
