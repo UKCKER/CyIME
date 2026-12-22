@@ -852,6 +852,14 @@ private fun T9KeyboardContent(
             Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 // 分体九键时这格（「123」或换位后的「符」）去掉，空格补上它的宽；「符」在左栏下面。
                 val foldHalf = LocalT9SplitHalf.current
+                LanguageKeyButton(
+                    icon = rememberVectorPainter(Icons.Default.Language),
+                    onClick = { onKeyPress("ime_switch") },
+                    backgroundColor = specialKeyBackgroundColor, iconColor = specialKeyTextColor,
+                    modifier = Modifier.weight(NineGridFrame.BOTTOM_LANGUAGE),
+                    onPress = { onKeyPressDown?.invoke("ime_switch") },
+                    shadowEnabled = shadowEnabled, shadowElevation = shadowElevation, shadowShapeRadius = shadowRadius,
+                )
                 // Bottom row: Chinese/English | space | symbol/mode.
 
                 // Keep the split-half width compensation unchanged.
@@ -879,13 +887,14 @@ private fun T9KeyboardContent(
                     modifier = Modifier.weight(NineGridFrame.BOTTOM_SPACE + if (foldHalf) NineGridFrame.BOTTOM_MODE else 0f),
                     shadowEnabled = shadowEnabled, shadowElevation = shadowElevation, shadowShapeRadius = shadowShapeRadius,
                 )
-                LanguageKeyButton(
-                    icon = rememberVectorPainter(Icons.Default.Language),
-                    onClick = { onKeyPress("ime_switch") },
-                    backgroundColor = specialKeyBackgroundColor, iconColor = specialKeyTextColor,
-                    modifier = Modifier.weight(NineGridFrame.BOTTOM_LANGUAGE),
-                    onPress = { onKeyPressDown?.invoke("ime_switch") },
+
+                if (!foldHalf) KeyboardModeKey(
+                    slot = com.kingzcheung.xime.keyboard.modeSlotOrder(LocalKeyboardInputPreferences.current.swapModeKeys)[1],
+                    onKeyPress = onKeyPress,
+                    backgroundColor = specialKeyBackgroundColor, textColor = specialKeyTextColor,
+                    modifier = Modifier.weight(NineGridFrame.BOTTOM_MODE), onKeyPressDown = onKeyPressDown,
                     shadowEnabled = shadowEnabled, shadowElevation = shadowElevation, shadowShapeRadius = shadowShapeRadius,
+                    ctrlTargets = ctrlTargets, onCtrlShortcut = onCtrlShortcut,
                 )
             }
         }
