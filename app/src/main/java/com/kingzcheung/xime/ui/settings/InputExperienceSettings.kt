@@ -334,7 +334,7 @@ internal fun InputExperienceSettings(
                 verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("底部留白滑动移动光标", style = MaterialTheme.typography.titleSmall)
-                    SettingsJumpText("底部留白处左右滑移动光标，按住 Shift 滑动为选中",
+                    SettingsJumpText("底部留白处左右滑移动光标，留白在「键盘尺寸与位置」里设置",
                         jumps = listOf("键盘尺寸与位置"), style = MaterialTheme.typography.bodySmall)
                 }
                 Switch(checked = settings.bottomLiftCursor, modifier = Modifier.testTag("bottom-lift-cursor-switch"),
