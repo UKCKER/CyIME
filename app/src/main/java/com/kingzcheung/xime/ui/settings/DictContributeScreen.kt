@@ -163,9 +163,8 @@ fun DictContributeScreen(onBack: () -> Unit) {
             modifier = Modifier.settingsGutterScroll(listState).fillMaxSize().padding(innerPadding),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
             item {
-                SettingsNote("只列出你选过 ${DictContributionRules.MIN_COUNT} 次以上的 2～${DictContributionRules.MAX_CHARS} 字词和次数。" +
-                    "整句、带数字字母的、像人名的、你自己加的短语和个人词库都不在里面。" +
-                    "不想给的词取消勾选，或点右边删掉，以后不再列出（不会删你自己的词库）。")
+                SettingsNote("仅列出选择超过 ${DictContributionRules.MIN_COUNT} 次的 2～${DictContributionRules.MAX_CHARS} 字词。")
+                SettingsNote("整句、数字字母、人名、自定义短语和个人词库不会列入。取消勾选或点删除后，该词以后不再出现，也不会删除你的词库。")
             }
             if (busy && loaded == null) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 16.dp)) }
             error?.let { item { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 16.dp)) } }

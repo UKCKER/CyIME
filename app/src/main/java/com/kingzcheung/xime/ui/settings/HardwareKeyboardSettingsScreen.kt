@@ -41,7 +41,7 @@ fun HardwareKeyboardSettingsContent(onBack: () -> Unit) {
             Text("工具快捷键", style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.settingsSearchAnchor("工具快捷键", bleed = 8.dp, bleedVertical = 4.dp).fillMaxWidth())
             HardwareOption("Ctrl / Alt 组合键", "关闭后，由当前应用处理以下组合键", options.toolShortcuts) { save("tool_shortcuts", it) }
-            Text("Ctrl + .：切换中英文标点(英文模式固定半角)。\nCtrl + 回车：发送。\nAlt + V：打开或关闭剪贴板，方向键选择，回车粘贴并关闭，Esc 取消。\nAlt + H：开始或停止语音输入。\nSYM 键（有的全键盘手机）：打开或关闭符号页。", style = MaterialTheme.typography.bodyMedium)
+            SettingsNote("常用组合键：Ctrl + . 切换标点，Ctrl + 回车发送，Alt + V 打开剪贴板，Alt + H 语音输入，SYM 键切换符号页。")
             Text("候选翻页", style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.settingsSearchAnchor("候选翻页", bleed = 8.dp, bleedVertical = 4.dp).fillMaxWidth())
             HardwareArrowKeysOption(options.arrowKeys) {
@@ -59,8 +59,7 @@ fun HardwareKeyboardSettingsContent(onBack: () -> Unit) {
             CandidatePageOption("逗号和句号", ", 上一页 / . 下一页(含 < / >)", "page_comma_period", options.pageCommaPeriod) {
                 save("page_comma_period", it)
             }
-            Text("组词时按 Shift + Delete 或 Shift + Backspace 可删除或降权高亮候选（3 秒内可撤销）；触屏长按或鼠标右键点击候选可打开固定、拆词与忘记菜单。",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SettingsNote("组词时按 Shift + Delete / Backspace 可删除或降权高亮候选，3 秒内可撤销；长按或右键候选可打开固定、拆词与忘记菜单。")
             Text("候选窗口", style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.settingsSearchAnchor("候选窗口", bleed = 8.dp, bleedVertical = 4.dp).fillMaxWidth())
             val screenKeyboardNote = if (options.showScreenKeyboard) "已开启显示屏幕键盘，不显示独立候选窗与悬浮工具栏" else null
@@ -138,8 +137,7 @@ fun HardwareKeyboardSettingsContent(onBack: () -> Unit) {
             Text("滚轮可滚动候选栏和分类栏，右键单击相当于长按。", style = MaterialTheme.typography.bodyMedium)
             Text("手柄", style = MaterialTheme.typography.titleMedium)
             HardwareOption("手柄操作", "使用手柄选择屏幕键盘上的按键", options.gamepad) { save("gamepad", it) }
-            Text("十字键选键，A 按下，X 删除，Y 空格，B 返回；LB、RB 翻候选，LT 大写，RT 换语言，" +
-                "Start 回车，Select 符号。手指碰屏幕就回到触屏。", style = MaterialTheme.typography.bodyMedium)
+            SettingsNote("十字键选键；A 按下、X 删除、Y 空格、B 返回；LB/RB 翻候选，LT 大写，RT 换语言，Start 回车，Select 符号。触碰屏幕后回到触屏。")
             Text("游戏", style = MaterialTheme.typography.titleMedium)
             HardwareOption("游戏直通", "游戏中隐藏屏幕键盘，按键由游戏直接处理",
                 options.gamePassthrough) { save("game_passthrough", it) }

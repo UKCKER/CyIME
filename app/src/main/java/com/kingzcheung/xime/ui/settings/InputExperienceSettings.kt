@@ -310,7 +310,10 @@ internal fun InputExperienceSettings(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("左右滑移动光标", style = MaterialTheme.typography.titleSmall)
-                            Text("所有键盘一起开：在键盘上左右横扫移光标，按住 Shift 滑是选中，上下滑角标照旧；和它冲突的滑行输入、左右滑选字母、拂动选字母、键上手写会关掉，关这个开关不会自动开回来。只想某个键盘移光标，在「按键与手势 › 键上手势」单独开", style = MaterialTheme.typography.bodySmall)
+                            Text("所有键盘一起开；与滑行输入、左右滑选字母、拂动选字母、键上手写互斥。", style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                            SettingsHelpText(
+                                "在键盘上左右横扫可移动光标，按住 Shift 滑动为选中，上下滑角标保持原行为。开启后会关闭冲突手势；关闭本项不会自动恢复它们。只想在某个键盘启用，可到「按键与手势 › 键上手势」单独设置。"
+                            )
                             if (lock != null) SettingsLockNote(lock)
                         }
                         Switch(checked = on, enabled = lock == null, colors = settingsSwitchColors(),

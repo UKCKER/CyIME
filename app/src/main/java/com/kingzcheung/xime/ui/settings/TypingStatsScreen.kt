@@ -310,8 +310,12 @@ private fun ComboSpeedCard(stats: TypingStatsData) {
                         }
                     }
                 }
-                Text("字数：上屏的字，含标点、语音、手写，删掉的不扣；粘贴和一下出一大段的（插件、翻译、短语、分词）不算。速度：只算按键打出的字，按一下最多算两个，语音不算；停顿超过 5 秒不计时；英文按字母另算。最快：连续打满 1 分钟、30 个字，超过 300 字/分不算。", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                SettingsNote("字数统计上屏内容；速度只统计按键输入。详细口径可点“统计规则”查看。")
+                SettingsHelpText(
+                    "字数：上屏的字，含标点、语音、手写，删掉的不扣；粘贴和一次输出大段内容（插件、翻译、短语、分词）不计。\n" +
+                    "速度：只算按键打出的字，按一下最多算两个，语音不计；停顿超过 5 秒不计时；英文按字母另算。\n" +
+                    "最快：连续打满 1 分钟且至少 30 个字；超过 300 字/分的记录不计。"
+                )
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                     TextButton(onClick = { TypingStatsShare.shareText(context, stats, version) }) { Text("分享文字") }
                     FilledTonalButton(onClick = {

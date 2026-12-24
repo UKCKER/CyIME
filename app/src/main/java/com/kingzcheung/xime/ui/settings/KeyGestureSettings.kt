@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kingzcheung.xime.ui.i18n.Text
@@ -93,8 +94,7 @@ internal fun KeyGestureSettingsSections(
                         KeyboardPickCard(kb, kb == keyboard, Modifier.weight(1f)) { keyboardName = kb.name }
                     }
                 }
-                Text("下面「键上手势」和「角标输入方式」只改这个键盘", fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SettingsNote("下面的键上手势和角标输入方式，只作用于当前选中的键盘。")
             }
         }
 
@@ -112,8 +112,7 @@ internal fun KeyGestureSettingsSections(
                 }
             }
             note?.let {
-                Text(it, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("key-gesture-conflict-note"),
-                    fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+                SettingsNote(it, Modifier.fillMaxWidth().testTag("key-gesture-conflict-note"))
             }
         }
 
@@ -152,7 +151,8 @@ private fun GestureSwitchRow(title: String, subtitle: String, checked: Boolean, 
         .padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Switch(checked = checked, colors = settingsSwitchColors(), modifier = Modifier.testTag(tag), onCheckedChange = onChange)
     }
@@ -233,13 +233,14 @@ private fun CornerModeCards(settings: KeyboardInputPreferences, keyboard: SlideK
                 }
             }
         }
-        if (cornerOn && occupier != null) Text("上下滑现在给了「${occupier.labelOn(keyboard)}」，这个键盘临时按「${CornerMode.LONG_ONLY.label}」出角标；" +
-            "关掉「${occupier.labelOn(keyboard)}」自动回到「${stored.label}」", fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("corner-mode-temporary-note"))
+        if (cornerOn && occupier != null) SettingsNote(
+            "上下滑当前由「${occupier.labelOn(keyboard)}」占用，角标临时改为长按；关闭该手势后恢复「${stored.label}」。",
+            Modifier.testTag("corner-mode-temporary-note")
+        )
         if (cornerOn && KeySlide.STROKE in settings.keySlides[keyboard]) {
             val long = settings.planKeyGestures(keyboard, sample, composing = true).longPress.label()
-            Text("开着「${KeySlide.STROKE.label}」：打拼音时滑动都归笔画，长按 $long", fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("corner-mode-stroke-note"))
+            SettingsNote("开启笔画后，拼音输入时的滑动用于笔画筛选；长按为 $long。",
+                Modifier.testTag("corner-mode-stroke-note"))
         }
     }
 }
@@ -272,16 +273,14 @@ internal fun SharedGestureSettings(
                     }
                 }
             }
-            Text("所有键盘一样；删除键的方向在「删除键」里单独设", fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SettingsNote("所有键盘共用；删除键方向在「删除键」中单独设置。")
         }
         if (!withSliders) return@Column
         HorizontalDivider()
         Column(Modifier.settingsSearchAnchor("长按时长", bleed = 16.dp, bleedVertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("长按时长：${symbolLongPressLabel(settings.symbolLongPressSeconds)} 秒", style = MaterialTheme.typography.titleSmall)
-            Text(longPressDurationNote(settings, SlideKeyboard.entries.any { settings.effectiveCornerMode(it) == CornerMode.SWIPE_LONG }),
-                style = MaterialTheme.typography.bodySmall)
+            SettingsNote(longPressDurationNote(settings, SlideKeyboard.entries.any { settings.effectiveCornerMode(it) == CornerMode.SWIPE_LONG }))
             Slider(value = settings.symbolLongPressSeconds, modifier = Modifier.testTag("symbol-long-press-slider"),
                 onValueChange = { onChange(settings.copy(symbolLongPressSeconds = normalizeSymbolLongPressSeconds(it), longPressScalesAll = true)) },
                 onValueChangeFinished = onCommit, valueRange = 0.1f..1f, steps = 17)
@@ -290,7 +289,7 @@ internal fun SharedGestureSettings(
         Column(Modifier.settingsSearchAnchor("角标与动作滑动距离", bleed = 16.dp, bleedVertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("角标与动作滑动距离：${settings.symbolSwipeDp.toInt()} dp", style = MaterialTheme.typography.titleSmall)
-            Text("滑多远出角标或按键滑动动作，越大越不容易误触", style = MaterialTheme.typography.bodySmall)
+            SettingsNote("距离越大，越不容易误触。")
             Slider(value = settings.symbolSwipeDp, modifier = Modifier.testTag("symbol-swipe-distance-slider"),
                 onValueChange = { onChange(settings.copy(symbolSwipeDp = com.kingzcheung.xime.ui.keyboard.normalizeSymbolSwipeDistance(it))) },
                 onValueChangeFinished = onCommit, valueRange = 30f..90f, steps = 14)
@@ -299,7 +298,7 @@ internal fun SharedGestureSettings(
         Column(Modifier.settingsSearchAnchor("选字母与拂动距离", bleed = 16.dp, bleedVertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("选字母与拂动距离：${settings.fourteenLetterSwipeDp.toInt()} dp", style = MaterialTheme.typography.titleSmall)
-            Text("双字母键左右滑、九键拂动、日语假名拂动选字母的距离", style = MaterialTheme.typography.bodySmall)
+            SettingsNote("用于双字母键左右滑、九键拂动和日语假名拂动选字母。")
             Slider(value = settings.fourteenLetterSwipeDp, modifier = Modifier.testTag("fourteen-letter-distance"),
                 onValueChange = { onChange(settings.copy(fourteenLetterSwipeDp = com.kingzcheung.xime.ui.keyboard.normalizeLetterSwipeDistance(it))) },
                 onValueChangeFinished = onCommit, valueRange = 12f..72f, steps = 29)

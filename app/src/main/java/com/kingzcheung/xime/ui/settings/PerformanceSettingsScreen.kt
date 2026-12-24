@@ -1,6 +1,8 @@
 package com.kingzcheung.xime.ui.settings
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,9 +18,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.twotone.BatterySaver
 import androidx.compose.material.icons.twotone.Speed
 import androidx.compose.material.icons.twotone.Tune
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -27,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TextButton
 import com.kingzcheung.xime.ui.i18n.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -240,12 +245,19 @@ fun PerformanceSettingsContent(onBack: () -> Unit, onOpenSetupGuide: (() -> Unit
         val about = if (voice.estimated) "约" else ""
         return "\n语音用后内存$about +${memory.roundToInt()} MB，空闲 $minutes 分钟后释放"
     }
-    fun tierLine(tier: PerformanceTier): String {
+    fun tierSummary(tier: PerformanceTier): String = when (tier) {
+        PerformanceTier.HIGH -> if (speech) "动效完整，语音主模型常驻" else "动效完整，保留按键回弹和炫光"
+        PerformanceTier.MEDIUM -> if (speech && hasSecondPass) "关闭液态玻璃；语音校正模型 5 分钟释放" else "关闭液态玻璃，平衡体验与耗电"
+        PerformanceTier.LOW -> if (speech) "关闭动效与玻璃；语音空闲 1 分钟释放" else "关闭动效、气泡、玻璃和动态背景"
+    }
+
+    fun tierDetail(tier: PerformanceTier): String {
         val applied = PerformanceProfile.applied(settings, tier)
-        val load = loadFor(applied) ?: return tierHint(tier, speech, hasSecondPass)
-        val costDevice = costSource?.device ?: return tierHint(tier, speech, hasSecondPass)
+        val base = tierHint(tier, speech, hasSecondPass)
+        val load = loadFor(applied) ?: return base
+        val costDevice = costSource?.device ?: return base
         val label = if (speech && tier == PerformanceTier.HIGH) "总开销（含语音常驻估算）" else "总开销"
-        return tierHint(tier, speech, hasSecondPass) + "\n$label：" + (PerformanceCosts.describeLoad(load, costDevice) ?: "没有额外开销") +
+        return base + "\n$label：" + (PerformanceCosts.describeLoad(load, costDevice) ?: "没有额外开销") +
             voiceHoldLine(costDevice, applied)
     }
     /**
@@ -318,7 +330,8 @@ fun PerformanceSettingsContent(onBack: () -> Unit, onOpenSetupGuide: (() -> Unit
                     }
                     listOf(PerformanceTier.HIGH, PerformanceTier.MEDIUM, PerformanceTier.LOW).forEach { tier ->
                         RowDivider()
-                        TierRow(tierNames.getValue(tier), tierLine(tier), !auto && current == tier) {
+                        TierRow(tierNames.getValue(tier), tierSummary(tier), !auto && current == tier,
+                            help = tierDetail(tier)) {
                             PerformanceProfile.applyPreset(context, tier); refresh()
                         }
                     }
@@ -332,6 +345,7 @@ fun PerformanceSettingsContent(onBack: () -> Unit, onOpenSetupGuide: (() -> Unit
                     SettingsItem(icon = Icons.TwoTone.Speed, title = "CPU 实测",
                         subtitle = cpuLine(device.cpu, cpuSkipped, cpuRunning, cpuRetested),
                         status = if (cpuRunning) null else "重测",
+                        help = "测试会短暂占用 CPU。键盘正在输入、省电模式开启、设备发热或机型不支持时可能无法得到有效结果。",
                         onClick = { if (!cpuRunning) measureCpu(force = true) })
                 }
             }
@@ -339,13 +353,14 @@ fun PerformanceSettingsContent(onBack: () -> Unit, onOpenSetupGuide: (() -> Unit
             backgroundSteps?.let { steps ->
                 item {
                     SettingsSection(title = "后台") {
-                        SettingsItem(icon = Icons.TwoTone.BatterySaver, title = "防止被系统清理", subtitle = steps,
+                        SettingsItem(icon = Icons.TwoTone.BatterySaver, title = "防止被系统清理", subtitle = "按机型打开系统后台管理",
+                            help = steps,
                             onClick = { com.kingzcheung.xime.platform.OemBackgroundGuide.open(context) }, showArrow = true)
                     }
                 }
             }
             if (speech) item {
-                SettingsSection(title = "明细") {
+                AdvancedSettingsSection(title = "语音模型释放", searchKey = "语音模型释放") {
                     // 分档横条，与「输入体验」里长按时长等设置同一样式：标题写当前值，下面一行说明，再是分档滑块。
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (hasSecondPass) {
@@ -374,7 +389,8 @@ fun PerformanceSettingsContent(onBack: () -> Unit, onOpenSetupGuide: (() -> Unit
                 item {
                     SettingsSection(title = "模型") {
                         SettingsItem(icon = Icons.TwoTone.Tune, title = "按设备推荐配置",
-                            subtitle = "语音、整句、联想用哪些模型，删掉用不到的",
+                            subtitle = "选择适合本机的模型，删除不用的文件",
+                            help = "推荐配置会根据设备能力调整语音、整句和联想模型。下载、删除文件以及应用配置需要用户确认。",
                             onClick = open, showArrow = true)
                     }
                 }
@@ -401,7 +417,15 @@ internal fun RowDivider() = HorizontalDivider(Modifier.padding(start = 56.dp), t
     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
 @Composable
-internal fun TierRow(title: String, subtitle: String, selected: Boolean, enabled: Boolean = true, onSelect: () -> Unit) {
+internal fun TierRow(
+    title: String,
+    subtitle: String,
+    selected: Boolean,
+    enabled: Boolean = true,
+    help: String? = null,
+    onSelect: () -> Unit,
+) {
+    var showHelp by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
         .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
         .padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -410,9 +434,33 @@ internal fun TierRow(title: String, subtitle: String, selected: Boolean, enabled
         }
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2)
         }
+        if (help != null) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = { showHelp = true }
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Filled.HelpOutline, contentDescription = "查看档位详情",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+    if (showHelp && help != null) {
+        AlertDialog(
+            onDismissRequest = { showHelp = false },
+            title = { Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) },
+            text = { Text(help, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            confirmButton = { TextButton(onClick = { showHelp = false }) { Text("知道了") } }
+        )
     }
 }
 
