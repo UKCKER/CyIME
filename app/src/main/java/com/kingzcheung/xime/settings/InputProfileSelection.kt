@@ -91,6 +91,19 @@ object InputProfileSelection {
     /** 点布局即切换：优先保持当前方案（含变体），没有时取同类编码，再没有取排在最前的方案。 */
     fun switchLayout(entries: List<SchemaInfo>, current: SchemaInfo, layoutId: String,
         all: List<SchemaInfo> = entries): LayoutSwitch? {
+        // The requested T9/Flypy pair has an explicit layout mapping. Do not let
+        // another full-pinyin or double-pinyin entry win through list ordering.
+        val pairedId = when (current.schemaId) {
+            "t9_pinyin" -> "double_pinyin_flypy"
+            "double_pinyin_flypy" -> "t9_pinyin"
+            else -> null
+        }
+        if (pairedId != null) {
+            val paired = entries.firstOrNull { it.schemaId == pairedId }
+            if (paired != null && paired.profile.layout.id == layoutId) {
+                return LayoutSwitch(paired, false)
+            }
+        }
         val offering = entries.filter { it.profile.mode == InputMode.KEYBOARD &&
             it.profile.language == current.profile.language && offers(it, layoutId, all) }
         (offering.firstOrNull { it.schemaId == current.schemaId } ?: offering.firstOrNull { sameScheme(it, current) }
