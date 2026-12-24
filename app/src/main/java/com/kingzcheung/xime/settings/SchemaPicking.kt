@@ -14,6 +14,10 @@ import kotlinx.coroutines.withContext
  */
 object SchemaPicking {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val pickGeneration = java.util.concurrent.atomic.AtomicLong()
+
+    /** A newer panel selection must win over an older deployment finishing late. */
+    fun invalidatePendingPick() { pickGeneration.incrementAndGet() }
 
     /** [installed] 是装着的方案（含关着的），[enabled] 是启用的方案 ID。
      * 返回启用方案及其组合；九键全拼与小鹤双拼互切所需的另一项若已安装，也单独列出供一键启用。
@@ -73,6 +77,7 @@ object SchemaPicking {
      */
     fun enableAndPick(context: Context, schemaId: String, language: InputLanguage, onDone: (Boolean) -> Unit) {
         val app = context.applicationContext ?: context
+        val generation = pickGeneration.incrementAndGet()
         scope.launch {
             val ok = try {
                 enable(app, schemaId)
@@ -86,11 +91,14 @@ object SchemaPicking {
                 com.kingzcheung.xime.rime.RimeConfigHelper.recordFailure(app, error)
                 false
             }
-            if (ok) {
-                SettingsPreferences.setCurrentSchema(app, schemaId, language)
-                ImeSchemaRequests.pick(schemaId)
+            withContext(Dispatchers.Main) {
+                if (generation != pickGeneration.get()) return@withContext
+                if (ok) {
+                    SettingsPreferences.setCurrentSchema(app, schemaId, language)
+                    ImeSchemaRequests.pick(schemaId)
+                }
+                onDone(ok)
             }
-            withContext(Dispatchers.Main) { onDone(ok) }
         }
     }
 }
