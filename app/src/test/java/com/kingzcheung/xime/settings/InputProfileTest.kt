@@ -247,8 +247,7 @@ class InputProfileTest {
             InputProfileSelection.switchLayout(entries, t9, flypy.profile.layout.id)?.entry?.schemaId)
         assertEquals(t9.schemaId,
             InputProfileSelection.switchLayout(entries, flypy, t9.profile.layout.id)?.entry?.schemaId)
-        assertEquals("rime_ice",
-            InputProfileSelection.switchLayout(entries, flypy, InputLayout.MERGED14.id)?.entry?.schemaId)
+        assertNull(InputProfileSelection.switchLayout(entries, flypy, InputLayout.MERGED14.id))
     }
 
     @Test fun `changing layout preserves scheme and language and refuses imaginary combinations`() {
