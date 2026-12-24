@@ -96,6 +96,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: ./gradlew assembleDebug -PapkAbi=arm64-v8a --no-daemon
 
+      - name: Run T9 and Flypy switching instrumentation
+        if: ${{ !cancelled() }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          disable-animations: true
+          script: ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kingzcheung.xime.ui.InputProfileSelectorsTest --no-daemon
+
       - name: Build Plugin XIPKs
         run: bash scripts/build-plugins.sh
 
