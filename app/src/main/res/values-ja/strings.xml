@@ -54,8 +54,8 @@
     <string name="item_performance_title">パフォーマンスと省電力</string>
     <string name="item_performance_summary">性能レベル、音声モデルのメモリ使用量</string>
     <string name="item_other_title">その他の設定</string>
-    <string name="item_other_summary">バックアップ、パフォーマンスと省電力</string>
-    <string name="item_other_summary_with_language">バックアップ、パフォーマンス、表示言語</string>
+    <string name="item_other_summary">バックアップ、パフォーマンス、言語、情報</string>
+    <string name="item_other_summary_with_language">バックアップ、パフォーマンス、言語、おすすめ設定、情報</string>
     <string name="item_about_title">CyIME について</string>
     <string name="item_about_summary">バージョン、開発者、連絡先</string>
     <string name="settings_app_language">表示言語 · Language</string>

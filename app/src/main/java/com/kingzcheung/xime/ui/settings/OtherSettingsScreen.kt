@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.twotone.Backup
+import androidx.compose.material.icons.twotone.Info
 import androidx.compose.material.icons.twotone.Speed
+import androidx.compose.material.icons.twotone.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -24,8 +26,8 @@ import androidx.compose.ui.unit.dp
 import com.kingzcheung.xime.R
 
 /**
- * 首页「系统 › 其他设置」：用户 11-02 说系统一组「塞得东西太多了」，把不常点的备份与恢复、性能与省电、
- * 界面语言收到这里；剪贴板与同步、扩展、关于仍在首页。各页本身和搜索跳转不变。
+ * 首页「系统 › 其他设置」：低频维护项统一放在这里，避免首页系统组同时堆叠备份、性能、语言、
+ * 推荐配置和关于。各页本身和搜索跳转不变。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,6 +84,30 @@ fun OtherSettingsContent(onBack: () -> Unit, onNavigateToRoute: (String) -> Unit
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 )
                 AppLanguageItem()
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 56.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                SettingsItem(
+                    icon = Icons.TwoTone.Tune,
+                    title = stringResource(R.string.item_setup_guide_title), searchKey = "按设备推荐配置",
+                    subtitle = stringResource(R.string.item_setup_guide_summary),
+                    onClick = { onNavigateToRoute(SettingsRoutes.SetupGuide) },
+                    showArrow = true
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 56.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                SettingsItem(
+                    icon = Icons.TwoTone.Info,
+                    title = stringResource(R.string.item_about_title), searchKey = "关于 CyIME",
+                    subtitle = stringResource(R.string.item_about_summary),
+                    onClick = { onNavigateToRoute(SettingsRoutes.About) },
+                    showArrow = true
+                )
             })
         }
     }

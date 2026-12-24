@@ -59,8 +59,8 @@
     <string name="item_performance_title">性能与省电</string>
     <string name="item_performance_summary">档位、语音模型占用内存</string>
     <string name="item_other_title">其他设置</string>
-    <string name="item_other_summary">备份与恢复、性能与省电</string>
-    <string name="item_other_summary_with_language">备份、性能与省电、界面语言</string>
+    <string name="item_other_summary">备份、性能、语言与关于</string>
+    <string name="item_other_summary_with_language">备份、性能、语言、推荐配置与关于</string>
     <string name="item_about_title">关于 CyIME</string>
     <string name="item_about_summary">版本信息、开发者、联系方式</string>
     <string name="settings_app_language">界面语言 · Language</string>

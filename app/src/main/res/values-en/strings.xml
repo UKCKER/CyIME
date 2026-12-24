@@ -54,8 +54,8 @@
     <string name="item_performance_title">Performance and battery</string>
     <string name="item_performance_summary">Performance level, voice model memory use</string>
     <string name="item_other_title">More settings</string>
-    <string name="item_other_summary">Backup, performance and battery</string>
-    <string name="item_other_summary_with_language">Backup, performance, language</string>
+    <string name="item_other_summary">Backup, performance, language and about</string>
+    <string name="item_other_summary_with_language">Backup, performance, language, setup guide and about</string>
     <string name="item_about_title">About CyIME</string>
     <string name="item_about_summary">Version, developer, contact</string>
     <string name="settings_app_language">Language · 语言</string>
