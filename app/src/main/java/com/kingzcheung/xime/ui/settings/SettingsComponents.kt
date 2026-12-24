@@ -367,8 +367,9 @@ fun SettingsItem(
     }
 }
 
+/** 标题右侧的问号按钮：点开看这一项的完整说明（弹层内容见 [SettingsHelpDialog]）。 */
 @Composable
-private fun HelpButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun HelpButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .clickable(
@@ -385,6 +386,17 @@ private fun HelpButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier.size(20.dp)
         )
     }
+}
+
+/** 列表项完整说明的弹层：各页统一的标题、正文与关闭按钮。 */
+@Composable
+internal fun SettingsHelpDialog(title: String, text: String, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) },
+        text = { Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("知道了") } }
+    )
 }
 
 enum class SettingsStatusTone { OK, WARNING, NEUTRAL }
