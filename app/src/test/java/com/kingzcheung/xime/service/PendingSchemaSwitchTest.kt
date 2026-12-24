@@ -11,6 +11,19 @@ class PendingSchemaSwitchTest {
         assertTrue(pendingCanResume(applying = false, maintaining = false, deploying = false, inputReady = true))
     }
 
+    @Test fun latestSelectionSupersedesQueuedAndResumedSwitches() {
+        val gate = SchemaSwitchRequestGate()
+        val first = gate.next()
+        assertTrue(gate.isCurrent(first))
+        // A deployment retry belongs to the original request, not a new selection.
+        val resumed = gate.current()
+        assertTrue(gate.isCurrent(resumed))
+        val second = gate.next()
+        assertFalse(gate.isCurrent(first))
+        assertFalse(gate.isCurrent(resumed))
+        assertTrue(gate.isCurrent(second))
+    }
+
     @Test fun waitsWhileAnythingIsStillPreparing() {
         assertFalse(pendingCanResume(applying = true, maintaining = false, deploying = false, inputReady = true))
         assertFalse(pendingCanResume(applying = false, maintaining = true, deploying = false, inputReady = true))
