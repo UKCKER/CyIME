@@ -123,16 +123,21 @@ internal fun InputExperienceSettings(
             }
             divider()
             // 删除键单独反向（11-05 别人的评论）：12-18 起删除键的方向只看它，不跟角标滑动方向走；默认关是下滑清空、上滑撤回。
+            var showReverseDeleteHelp by remember { mutableStateOf(false) }
             Row(Modifier.settingsSearchAnchor("删除键单独反向", bleed = 16.dp, bleedVertical = 6.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("删除键单独反向", style = MaterialTheme.typography.titleSmall)
-                    Text("开：上滑清空、下滑撤回；关：下滑清空、上滑撤回。和角标方向无关", style = MaterialTheme.typography.bodySmall)
+                    Text(if (settings.reverseDeleteSwipe) "上滑清空、下滑撤回" else "下滑清空、上滑撤回", style = MaterialTheme.typography.bodySmall)
                 }
+                HelpButton(onClick = { showReverseDeleteHelp = true })
                 Switch(checked = settings.reverseDeleteSwipe, colors = settingsSwitchColors(),
                     modifier = Modifier.testTag("reverse-delete-swipe"), onCheckedChange = {
                         settings = settings.copy(reverseDeleteSwipe = it); settings.save(context)
                     })
             }
+            if (showReverseDeleteHelp) SettingsHelpDialog("删除键单独反向",
+                "开：上滑清空、下滑撤回；关：下滑清空、上滑撤回。和角标滑动方向无关。",
+                onDismiss = { showReverseDeleteHelp = false })
             divider()
             // 清空滑动距离（11-05 别人的评论：键盘矮时滑到屏幕边也不够 80dp）：只给 70%–120% 微调，默认 100% 不变。
             Column(Modifier.settingsSearchAnchor("清空滑动距离", bleed = 16.dp, bleedVertical = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -329,7 +334,7 @@ internal fun InputExperienceSettings(
                 verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("底部留白滑动移动光标", style = MaterialTheme.typography.titleSmall)
-                    SettingsJumpText("在「键盘尺寸与位置」里拖出底部留白后，在留白处左右滑动移动光标，按住 Shift 滑动是选中文字",
+                    SettingsJumpText("底部留白处左右滑移动光标，按住 Shift 滑动为选中",
                         jumps = listOf("键盘尺寸与位置"), style = MaterialTheme.typography.bodySmall)
                 }
                 Switch(checked = settings.bottomLiftCursor, modifier = Modifier.testTag("bottom-lift-cursor-switch"),
@@ -434,19 +439,21 @@ internal fun InputExperienceSettings(
             }
             // 用笔（12-13 他：「S Pen 拔出来没有自动切换手写，也没有能直接在输入框写字」）：三项默认都开，关掉就是以前的样子。
             PenSwitchRow("拔出笔自动手写",
-                "拔出 S Pen、或用笔点输入框时打开手写板；插回笔、或用手指点输入框时回到原来的键盘（小鹤、九键、14 键、自建布局照原样）。" +
-                    "号码、密码框不切",
-                settings.penAutoHandwriting, "pen-auto-handwriting") {
+                "拔出笔或点输入框时打开手写板",
+                settings.penAutoHandwriting, "pen-auto-handwriting",
+                help = "拔出 S Pen、或用笔点输入框时打开手写板；插回笔、或用手指点输入框时回到原来的键盘（小鹤、九键、14 键、自建布局照原样）。号码、密码框不切。") {
                 settings = settings.copy(penAutoHandwriting = it); settings.save(context)
             }
             PenSwitchRow("输入框上直接用笔写",
-                "不弹键盘，用笔在输入框上写字，停笔后直接上屏；支持横划或涂抹删字、竖线分词合词、∨ 插入空格或补字、⌒ 合词、圈选。" + stylusFieldStatus(context),
-                settings.stylusFieldHandwriting, "stylus-field-handwriting") {
+                "不弹键盘，直接在输入框上写字" + stylusFieldStatus(context),
+                settings.stylusFieldHandwriting, "stylus-field-handwriting",
+                help = "停笔后直接上屏；支持横划或涂抹删字、竖线分词合词、∨ 插入空格或补字、⌒ 合词、圈选。") {
                 settings = settings.copy(stylusFieldHandwriting = it); settings.save(context)
             }
             PenSwitchRow("键盘上用笔写字",
-                "任何中文键盘上，笔划过就是写字，笔点键照常打字；手指照常打字和滑动，笔不会滑行。笔在屏幕上时手掌碰到键不算",
-                settings.penKeyboardInk, "pen-keyboard-ink") {
+                "中文键盘上用笔划过就是写字",
+                settings.penKeyboardInk, "pen-keyboard-ink",
+                help = "任何中文键盘上，笔划过就是写字，笔点键照常打字；手指照常打字和滑动，笔不会滑行。笔在屏幕上时手掌碰到键不算。") {
                 settings = settings.copy(penKeyboardInk = it); settings.save(context)
             }
             Column(Modifier.settingsSearchAnchor("手写公式两边的标记", bleed = 16.dp, bleedVertical = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -540,16 +547,19 @@ private fun millisLabel(ms: Long): String =
 internal fun symbolLongPressLabel(seconds: Float): String =
     String.format(java.util.Locale.ROOT, "%.2f", normalizeSymbolLongPressSeconds(seconds)).trimEnd('0').trimEnd('.')
 
-/** 用笔的三个开关一行一个（同「手写边写边识别」的排法）。 */
+/** 用笔的三个开关一行一个（同「手写边写边识别」的排法）；长规则点问号看。 */
 @Composable
-private fun PenSwitchRow(title: String, summary: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+private fun PenSwitchRow(title: String, summary: String, checked: Boolean, tag: String, help: String? = null, onChange: (Boolean) -> Unit) {
+    var showHelp by remember { mutableStateOf(false) }
     Row(Modifier.settingsSearchAnchor(title, bleed = 16.dp, bleedVertical = 6.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
             Text(summary, style = MaterialTheme.typography.bodySmall)
         }
+        if (help != null) HelpButton(onClick = { showHelp = true })
         Switch(checked = checked, colors = settingsSwitchColors(), modifier = Modifier.testTag(tag), onCheckedChange = onChange)
     }
+    if (showHelp && help != null) SettingsHelpDialog(title, help, onDismiss = { showHelp = false })
 }
 
 /**

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.twotone.OpenInNew
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PrivacyTip
@@ -173,7 +174,11 @@ fun AboutContent(
         mutableStateOf(SettingsPreferences.isVerboseLoggingEnabled(context))
     }
     var launchAdEgg by remember { mutableStateOf(SettingsPreferences.isLaunchAdEggEnabled(context)) }
+    var showIntro by remember { mutableStateOf(false) }
     
+    if (showIntro) SettingsHelpDialog("CyIME",
+        "Cyletix 维护开发的开源输入法。支持全拼、双拼、九键、十四键与自建合并键，以及五笔、仓颉、注音、日语、英文与拆字；提供本地手写、滑行输入、离线语音识别、拍照识字与实时字幕。核心打字与本地模型完全离线运行，在线语音、文本校正、翻译、剪贴板跨设备同步与更新检查仅在主动开启或触发时联网。基于 Rime 引擎，遵循 GNU GPLv3 开源协议。",
+        onDismiss = { showIntro = false })
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
@@ -224,12 +229,29 @@ fun AboutContent(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Cyletix 维护开发的开源输入法。支持全拼、双拼、九键、十四键与自建合并键，以及五笔、仓颉、注音、日语、英文与拆字；提供本地手写、滑行输入、离线语音识别、拍照识字与实时字幕。核心打字与本地模型完全离线运行，在线语音、文本校正、翻译、剪贴板跨设备同步与更新检查仅在主动开启或触发时联网。基于 Rime 引擎，遵循 GNU GPLv3 开源协议。",
+                            text = "Cyletix 维护的开源输入法 · 基于 Rime · GPLv3",
                             fontSize = 13.sp,
                             lineHeight = 19.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Row(
+                            modifier = Modifier.padding(top = 4.dp).clickable { showIntro = true },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.HelpOutline,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "功能与说明",
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = "版本 ${AppInfo.versionName} (${AppInfo.versionCode})",
                             fontSize = 14.sp,
@@ -327,7 +349,7 @@ fun AboutContent(
                 AboutSettingsRow(
                     icon = Icons.TwoTone.NewReleases,
                     title = "更新内容",
-                    subtitle = "本机内置各版本更新说明与提示开关",
+                    subtitle = "各版本更新说明",
                     onClick = onNavigateToReleaseNotes
                 )
                 HorizontalDivider(
@@ -338,7 +360,7 @@ fun AboutContent(
                 AboutSettingsRow(
                     icon = Icons.TwoTone.Feedback,
                     title = "问题反馈",
-                    subtitle = "提交 GitHub Issue 或导出脱敏诊断包",
+                    subtitle = "提交 Issue 或导出诊断日志",
                     onClick = onNavigateToFeedback
                 )
                 HorizontalDivider(
@@ -349,7 +371,7 @@ fun AboutContent(
                 AboutSettingsRow(
                     icon = Icons.TwoTone.Storage,
                     title = "存储空间",
-                    subtitle = "查看运行内存、本地存储占用并按项清理",
+                    subtitle = "内存与存储占用、按项清理",
                     onClick = onNavigateToStorageSpace
                 )
                 HorizontalDivider(
@@ -360,7 +382,7 @@ fun AboutContent(
                 AboutSettingsRow(
                     icon = Icons.TwoTone.BugReport,
                     title = "日志查看器",
-                    subtitle = "查看或导出本机运行与崩溃日志",
+                    subtitle = "运行与崩溃日志",
                     onClick = onNavigateToLogViewer
                 )
                 HorizontalDivider(
@@ -371,7 +393,7 @@ fun AboutContent(
                 AboutSettingsRow(
                     icon = Icons.TwoTone.Description,
                     title = "使用文档",
-                    subtitle = "查看在线功能说明与常见问题",
+                    subtitle = "功能说明与常见问题",
                     onClick = { uriHandler.openUri("https://github.com/Cyletix/CyIME/blob/main/docs/usage.md") },
                     trailing = {
                         Icon(
@@ -406,7 +428,7 @@ fun AboutContent(
                 AboutSettingsRow(
                     icon = Icons.TwoTone.PrivacyTip,
                     title = "隐私策略",
-                    subtitle = "本地处理边界、可选联网功能与数据同步说明",
+                    subtitle = "本地处理与可选联网说明",
                     onClick = onNavigateToPrivacy
                 )
                 HorizontalDivider(
@@ -417,7 +439,7 @@ fun AboutContent(
                 AboutSettingsRow(
                     icon = Icons.TwoTone.Description,
                     title = "开源许可证",
-                    subtitle = "GNU GPLv3 及第三方开源组件许可清单",
+                    subtitle = "GPLv3 与第三方组件许可",
                     onClick = onNavigateToLicenses
                 )
                 HorizontalDivider(
@@ -428,7 +450,7 @@ fun AboutContent(
                 AboutSettingsRow(
                     icon = Icons.TwoTone.Favorite,
                     title = "鸣谢",
-                    subtitle = "上游项目、词库方案与社区贡献致谢",
+                    subtitle = "上游项目与社区贡献",
                     onClick = onNavigateToCredits
                 )
                 if (!BuildConfig.ELDER) {
@@ -451,29 +473,12 @@ fun AboutContent(
                 }
             }
             
-            // 设备信息
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .visualMaterial(VisualStyles.current, 12.dp, level = MaterialLevel.RAISED)
-                            .padding(16.dp)
-                    ) {
-                        Text(
-                            text = "设备信息",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        InfoRow(label = "系统版本", value = AppInfo.androidVersion)
-                        InfoRow(label = "设备型号", value = AppInfo.deviceModel)
-                    }
+            SettingsSection(title = "设备信息") {
+                Column(Modifier.padding(16.dp)) {
+                    InfoRow(label = "系统版本", value = AppInfo.androidVersion)
+                    InfoRow(label = "设备型号", value = AppInfo.deviceModel)
                 }
+            }
         }
     }
 }

@@ -203,28 +203,13 @@ fun SpeechToTextSettingsContent(
                     // （用户 11-12「不明所以」）：去掉。常驻与释放照旧只在「性能与省电」设置，那页搜「语音」能找到。
                     // 调优录音是开发者工具：只在自用测试包和调试包里显示，这组也只在那时出现。
                     if (com.kingzcheung.xime.BuildConfig.DEV_TOOLS || com.kingzcheung.xime.BuildConfig.DEBUG) SettingsSection(title = "本地识别") {
-                        Column(Modifier.settingsSearchAnchor("保存语音调优录音").fillMaxWidth().padding(16.dp)) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = "保存语音调优录音",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Switch(
-                                    checked = saveTuningAudio,
-                                    onCheckedChange = {
-                                        saveTuningAudio = it
-                                        SettingsPreferences.setSttDebugRecord(context, it)
-                                    },
-                                )
-                            }
-                            Text(
-                                text = "录音只存在本机，用来改进断句和模型；最多留 300 段或 500 MB，不会上传。",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        SettingsToggleItem(icon = Icons.TwoTone.GraphicEq, title = "保存语音调优录音",
+                            subtitle = "录音只存本机，用于改进断句与模型",
+                            help = "最多保留 300 段或 500 MB，不会上传。",
+                            checked = saveTuningAudio, onCheckedChange = {
+                                saveTuningAudio = it
+                                SettingsPreferences.setSttDebugRecord(context, it)
+                            })
                     }
 
                     // 本地模型下载与管理
@@ -296,7 +281,8 @@ internal fun OnlineTextCorrectionSection(
         SettingsToggleItem(
             icon = Icons.TwoTone.Tune,
             title = "本地识别后在线校正",
-            subtitle = "本地边说边出字，松手后将识别文字发给在线模型校正同音字（服务商：$providerLabel）；不上传录音，无痕模式、密码框及超时自动用本地结果",
+            subtitle = "本地出字后，交给在线模型校正同音字（$providerLabel）",
+            help = "本地边说边出字，松手后将识别文字发给在线模型校正同音字；不上传录音，无痕模式、密码框及超时自动用本地结果。",
             checked = enabled && useLocal && configured,
             lockMessage = lockReason,
             onCheckedChange = { next ->
@@ -308,7 +294,7 @@ internal fun OnlineTextCorrectionSection(
         )
         SettingsChoiceRow(
             title = "校正等待上限",
-            detail = "超过 ${formatCorrectionTimeout(timeoutMs)} 仍未返回时立即上屏本地结果，不阻塞打字",
+            detail = "超过 ${formatCorrectionTimeout(timeoutMs)} 先用本地结果",
         ) {
             SettingsSegmented(
                 options = api.TIMEOUT_OPTIONS_MS,
@@ -419,9 +405,12 @@ internal fun OnlineTextCorrectionSection(
                 }
             }
             Text(
-                "密钥仅保存在本机，不随备份导出。仅发送当次识别文本与语种，不上传原始音频、输入框上下文或剪贴板；第三方接口的数据留存受所选服务商约束。",
+                "密钥仅保存在本机，不随备份导出。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SettingsHelpText(
+                "仅发送当次识别文本与语种，不上传原始音频、输入框上下文或剪贴板；第三方接口的数据留存受所选服务商约束。"
             )
         }
     }
@@ -521,7 +510,7 @@ internal fun OnlineSpeechApiSection(onUseLocalChanged: (Boolean) -> Unit = {}) {
                 modifier = Modifier.fillMaxWidth().testTag("speech-api-model"))
             if (expanded && !volcengine) {
                 androidx.compose.material3.OutlinedTextField(value = bodyTemplate, onValueChange = { bodyTemplate = it; save() },
-                    label = { Text("自定义 POST 请求体（可选）") }, supportingText = { Text("留空沿用服务商格式。自定义时填完整地址，JSON 可用 {{audio}}、{{model}} 和 {{language}} 作为字符串值。") },
+                    label = { Text("自定义 POST 请求体（可选）") }, supportingText = { Text("留空沿用服务商格式；JSON 可用 {{audio}}、{{model}}、{{language}}") },
                     modifier = Modifier.fillMaxWidth())
                 if (bodyTemplate.isNotBlank()) androidx.compose.material3.OutlinedTextField(value = textPath, onValueChange = { textPath = it; save() },
                     label = { Text("响应文字路径（可选）") }, placeholder = { Text("例如 data.text") }, modifier = Modifier.fillMaxWidth())

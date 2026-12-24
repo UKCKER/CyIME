@@ -198,13 +198,13 @@ fun FeedbackScreen(onBack: () -> Unit) {
                     onAlways = { Feedbacks.startAlways(app) },
                     onSaveRecent = { saveRecent() },
                     onStopAlways = { Feedbacks.stopAlways(app) })
-                SettingsNote("日志仅记录键盘功能的使用情况、错误信息和所在应用。" +
-                    "输入内容会在记录前替换为字数标记（如“〔3字〕”）。无痕模式和密码框中不记录。日志保存在本机，发送前可预览。")
+                SettingsNote("日志只记功能使用与错误信息，输入内容替换为字数标记。")
+                SettingsHelpText("日志仅记录键盘功能的使用情况、错误信息和所在应用。输入内容会在记录前替换为字数标记（如“〔3字〕”）。无痕模式和密码框中不记录。日志保存在本机，发送前可预览。")
                 SettingsSection(title = "公开问题追踪") {
                     SettingsItem(
                         icon = Icons.TwoTone.BugReport,
                         title = "GitHub Issues",
-                        subtitle = "查看已知问题与修复进度，或直接在 GitHub 提交反馈",
+                        subtitle = "查看已知问题，或直接提交反馈",
                         onClick = { uriHandler.openUri(GITHUB_ISSUES_URL) },
                         showArrow = true,
                     )
@@ -274,8 +274,8 @@ private fun RecordCard(
                 else -> {
                     val left = FeedbackRecorder.MAX_ALWAYS_MS - (now - live.startedAt)
                     RecordingDot("持续记录中 · 已运行 ${durationLabel(now - live.startedAt)}")
-                    Text("仅保留最近一段日志。问题出现后，请点击「保存近期日志并填写问题」。应用崩溃或无响应时会自动保存日志。" +
-                        "${durationLabel(left.coerceAtLeast(0))}后自动停止。", style = MaterialTheme.typography.bodyMedium)
+                    Text("仅保留最近一段，${durationLabel(left.coerceAtLeast(0))}后自动停止；崩溃或无响应时会自动保存。",
+                        style = MaterialTheme.typography.bodyMedium)
                     Button(enabled = !busy, onClick = onSaveRecent, modifier = Modifier.fillMaxWidth()) {
                         Text(if (busy) "正在整理…" else "保存近期日志并填写问题")
                     }
