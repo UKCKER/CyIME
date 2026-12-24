@@ -152,7 +152,10 @@ fun SchemaListView(
                             android.widget.Toast.LENGTH_LONG).show()
                     }
                     LetterLayouts.selectFor(context, switch.entry, id)
-                    if (switch.entry.schemaId in switchable) onSelectLayout(switch.entry.schemaId) else enableOff(switch.entry)
+                    if (switch.entry.schemaId in switchable) {
+                        SchemaPicking.invalidatePendingPick()
+                        onSelectLayout(switch.entry.schemaId)
+                    } else enableOff(switch.entry)
                 }
             }
             HorizontalDivider(Modifier.padding(vertical = 2.dp), color = keyTextColor.copy(alpha = .15f))
@@ -168,7 +171,10 @@ fun SchemaListView(
                     context.startActivity(com.kingzcheung.xime.service.settingsActivityIntent(context,
                         com.kingzcheung.xime.ui.settings.SettingsRoutes.Schema))
                 }) { id ->
-                if (id in switchable) onSelectSchema(id)
+                if (id in switchable) {
+                    SchemaPicking.invalidatePendingPick()
+                    onSelectSchema(id)
+                }
                 else schemes.firstOrNull { it.schemaId == id }?.let(enableOff)
             }
             if (visibleSwitches.isNotEmpty() && onToggleSchemaSwitch != null) {
