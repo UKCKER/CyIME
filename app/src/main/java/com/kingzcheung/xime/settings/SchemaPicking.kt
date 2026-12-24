@@ -6,6 +6,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * 「语言与方案」和键盘里的方案面板列同一份方案（用户 11-22：设置里有仓颉、注音，键盘面板里没有）。
@@ -15,6 +17,7 @@ import kotlinx.coroutines.withContext
 object SchemaPicking {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val pickGeneration = java.util.concurrent.atomic.AtomicLong()
+    private val deploymentMutex = Mutex()
 
     /** A newer panel selection must win over an older deployment finishing late. */
     fun invalidatePendingPick() { pickGeneration.incrementAndGet() }
@@ -80,10 +83,13 @@ object SchemaPicking {
         val generation = pickGeneration.incrementAndGet()
         scope.launch {
             val ok = try {
+                deploymentMutex.withLock {
+                if (generation != pickGeneration.get()) return@launch
                 enable(app, schemaId)
                 KeysConfigHelper.loadConfig(app)
                 com.kingzcheung.xime.ui.theme.KeyboardThemes.reload(app)
                 com.kingzcheung.xime.rime.RimeConfigHelper.redeploy(app)
+                }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
