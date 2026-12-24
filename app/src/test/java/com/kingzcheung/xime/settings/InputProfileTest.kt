@@ -243,10 +243,18 @@ class InputProfileTest {
         val entries = listOf("rime_ice", "double_pinyin_mspy", "t9_pinyin", "double_pinyin_flypy").map(::entry)
         val t9 = entry("t9_pinyin")
         val flypy = entry("double_pinyin_flypy")
-        assertEquals(flypy.schemaId,
-            InputProfileSelection.switchLayout(entries, t9, flypy.profile.layout.id)?.entry?.schemaId)
-        assertEquals(t9.schemaId,
-            InputProfileSelection.switchLayout(entries, flypy, t9.profile.layout.id)?.entry?.schemaId)
+        val toFlypy = InputProfileSelection.switchLayout(entries, t9, flypy.profile.layout.id)
+        assertEquals(flypy.schemaId, toFlypy?.entry?.schemaId)
+        assertEquals(false, toFlypy?.keepsScheme)
+        val toT9 = InputProfileSelection.switchLayout(entries, flypy, t9.profile.layout.id)
+        assertEquals(t9.schemaId, toT9?.entry?.schemaId)
+        assertEquals(false, toT9?.keepsScheme)
+        val stayT9 = InputProfileSelection.switchLayout(entries, t9, t9.profile.layout.id)
+        assertEquals(t9.schemaId, stayT9?.entry?.schemaId)
+        assertEquals(true, stayT9?.keepsScheme)
+        val stayFlypy = InputProfileSelection.switchLayout(entries, flypy, flypy.profile.layout.id)
+        assertEquals(flypy.schemaId, stayFlypy?.entry?.schemaId)
+        assertEquals(true, stayFlypy?.keepsScheme)
         assertNull(InputProfileSelection.switchLayout(entries, flypy, InputLayout.MERGED14.id))
     }
 
