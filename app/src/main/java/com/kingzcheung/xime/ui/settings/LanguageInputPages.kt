@@ -89,20 +89,20 @@ private fun JapaneseKanaInputSection() {
     var directKatakana by remember { mutableStateOf(SettingsPreferences.isJapaneseDirectKanaKatakana(context)) }
     SettingsSection(title = "假名输入") {
         SettingsToggleItem(Icons.TwoTone.Translate, "假名输入直出",
-            "假名键与日语 26 键直接输出假名，不经过汉字转换（适合查词与纯假名场景）",
+            "假名键与日语 26 键直接出假名",
             checked = directKana, onCheckedChange = {
                 directKana = it
                 SettingsPreferences.setJapaneseDirectKanaEnabled(context, it)
-            })
+            }, help = "不经过汉字转换，适合查词与纯假名场景。")
         HorizontalDivider()
         SettingsToggleItem(Icons.TwoTone.Translate, "假名直出默认片假名",
-            "开启后直出片假名（アイウ），关闭时直出平假名（あいう）",
+            "开启直出片假名，关闭直出平假名",
             checked = directKatakana,
             lockMessage = "需先打开「假名输入直出」".takeIf { !directKana && !directKatakana },
             onCheckedChange = {
                 directKatakana = it
                 SettingsPreferences.setJapaneseDirectKanaKatakana(context, it)
-            })
+            }, help = "开启后直出片假名（アイウ），关闭时直出平假名（あいう）。")
         HorizontalDivider()
         SettingsToggleItem(Icons.TwoTone.Translate, "假名方向提示",
             "在日语十二键键面上显示四个方向的假名提示",
@@ -122,18 +122,18 @@ private fun JapaneseHandwritingSection() {
     var showReadings by remember { mutableStateOf(SettingsPreferences.isJapaneseHandwritingReadingsEnabled(context)) }
     SettingsSection(title = "日语手写") {
         SettingsToggleItem(Icons.TwoTone.Spellcheck, "日语手写笔顺容错识别",
-            "融合 2D 字形与日本新字体模板，覆盖 3400+ 汉字与假名，写错笔顺或拆笔也能认出",
+            "写错笔顺或拆笔也能认出",
             checked = visualAssist, onCheckedChange = {
                 visualAssist = it
                 SettingsPreferences.setJapaneseHandwritingVisualAssistEnabled(context, it)
-            })
+            }, help = "融合 2D 字形与日本新字体模板，覆盖 3400+ 汉字与假名。")
         HorizontalDivider()
         SettingsToggleItem(Icons.TwoTone.FontDownload, "日语手写单字查字模式",
-            "停顿不自动清空画板，边写边出候选与读音，点候选上屏后清空（类似 MOJi 手写）",
+            "停顿不清空，边写边出候选与读音",
             checked = keepInk, onCheckedChange = {
                 keepInk = it
                 SettingsPreferences.setJapaneseHandwritingKeepInkEnabled(context, it)
-            })
+            }, help = "停顿不自动清空画板，边写边出候选与读音，点候选上屏后清空（类似 MOJi 手写）。")
         HorizontalDivider()
         SettingsToggleItem(Icons.TwoTone.Translate, "日语手写显示汉字读音",
             "在日语手写候选上方显示假名读音",
@@ -150,11 +150,11 @@ private fun JapaneseDictionarySection(onOpenLookup: () -> Unit) {
     var candidateReadings by remember { mutableStateOf(SettingsPreferences.isJapaneseCandidateReadingsEnabled(context)) }
     SettingsSection(title = "日语词典") {
         SettingsToggleItem(Icons.TwoTone.Translate, "日语候选显示读音",
-            "在日语打字候选旁显示离线词典假名读音（遵循候选注释开关）",
+            "候选旁显示离线词典假名读音",
             checked = candidateReadings, onCheckedChange = {
                 candidateReadings = it
                 SettingsPreferences.setJapaneseCandidateReadingsEnabled(context, it)
-            })
+            }, help = "遵循候选注释开关。")
         HorizontalDivider()
         SettingsItem(Icons.TwoTone.Translate, "日语词典查词",
             "在词库查词页查看日语词条读音、汉字音训读、画数与联想词",
@@ -212,16 +212,18 @@ private fun ChineseOutputSection() {
             skipped = true)
         HorizontalDivider()
         SettingsToggleItem(Icons.TwoTone.Schedule, "时间日期候选",
-            "打“时间”“日期”“星期”时给出当前时间，首栏最多一个、最早排第三，其余格式在展开页",
+            "打“时间”“日期”时给出当前时间",
             checked = input.datetimeCandidates, onCheckedChange = { input.copy(datetimeCandidates = it).save(context) },
-            costItem = com.kingzcheung.xime.settings.PerformanceCosts.Item.DATETIME)
+            costItem = com.kingzcheung.xime.settings.PerformanceCosts.Item.DATETIME,
+            help = "打“时间”“日期”“星期”时给出当前时间；首栏最多一个、最早排第三，其余格式在展开页。")
         val now = remember { java.text.SimpleDateFormat("HH:mm", java.util.Locale.ROOT).format(java.util.Date()) }
         CandidateExtraLegend("datetime-candidates-legend", "shijian", listOf("时间", "事件"), now, input.datetimeCandidates)
         HorizontalDivider()
         SettingsToggleItem(Icons.TwoTone.EmojiEmotions, "候选里显示表情",
-            "给出对应的表情，最多一个、最早排第三，长按换肤色",
+            "给出表情，长按可换肤色",
             checked = input.candidateEmoji, onCheckedChange = { input.copy(candidateEmoji = it).save(context) },
-            costItem = com.kingzcheung.xime.settings.PerformanceCosts.Item.EMOJI)
+            costItem = com.kingzcheung.xime.settings.PerformanceCosts.Item.EMOJI,
+            help = "给出对应的表情；最多一个、最早排第三。")
         CandidateExtraLegend("candidate-emoji-legend", "kaixin", listOf("开心", "凯欣"), "😄", input.candidateEmoji)
         HorizontalDivider()
         SettingsToggleItem(Icons.TwoTone.Functions, "打符号名出符号",
@@ -280,11 +282,11 @@ private fun LeaveEnglishOnOpenToggle() {
     val prefs = remember { com.kingzcheung.xime.settings.SettingsPreferences.getPrefsPublic(context) }
     var on by remember { mutableStateOf(prefs.getBoolean(com.kingzcheung.xime.settings.LeaveEnglishOnOpen.PREF_KEY, false)) }
     SettingsToggleItem(Icons.TwoTone.Translate, "打开键盘时退出英文",
-        "换输入框或回到应用时，从英文切回中文等原来的语言",
+        "回到应用时从英文切回原语言",
         checked = on, onCheckedChange = {
             on = it
             prefs.edit().putBoolean(com.kingzcheung.xime.settings.LeaveEnglishOnOpen.PREF_KEY, it).apply()
-        })
+        }, help = "换输入框或回到应用时，从英文切回中文等原来的语言。")
 }
 
 @Composable
@@ -311,8 +313,9 @@ private fun EnglishInputSection() {
         AutoSpaceLegend("english-punctuation-space-legend", "打 ,", "Hello,", "|", input.englishPunctuationSpace)
         HorizontalDivider()
         SettingsToggleItem(Icons.TwoTone.Spellcheck, "拼错时给正确的词",
-            "按键盘上的键距给改对的词，如 fime → fine、thankyou → thank you；只进候选栏，空格照旧",
-            checked = input.englishTypoCorrection, onCheckedChange = { input.copy(englishTypoCorrection = it).save(context) })
+            "按键盘键距给出改对的词",
+            checked = input.englishTypoCorrection, onCheckedChange = { input.copy(englishTypoCorrection = it).save(context) },
+            help = "如 fime → fine、thankyou → thank you；只进候选栏，空格照旧。")
         HorizontalDivider()
         SettingsToggleItem(Icons.TwoTone.FontDownload, "单独的 i 改成 I",
             "句中单独打的 i 按空格时改成 I",
