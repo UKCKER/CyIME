@@ -4,6 +4,7 @@ import com.kingzcheung.xime.ui.theme.LocalSelectedCandidateWeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -37,6 +41,11 @@ import androidx.compose.material3.SwitchDefaults
 import com.kingzcheung.xime.ui.i18n.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +54,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -55,6 +65,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 import com.kingzcheung.xime.settings.SchemaInfo
 import com.kingzcheung.xime.settings.BackgroundConfig
+import com.kingzcheung.xime.settings.SettingsPreferences
 import com.kingzcheung.xime.ui.theme.XimeTheme
 import com.kingzcheung.xime.settings.KeysConfigHelper
 import com.kingzcheung.xime.settings.KeyboardColorsConfig
@@ -82,6 +93,81 @@ fun SettingsSection(
         ) {
             Column(Modifier.settingsSearchAnchor(searchKey)
                 .visualMaterial(VisualStyles.current, 12.dp, level = com.kingzcheung.xime.ui.theme.MaterialLevel.RAISED), content = content)
+        }
+    }
+}
+
+/**
+ * 高级设置默认收起，避免实验项、调试项和低频参数与常用项争夺注意力。
+ * 展开状态按搜索键保存到现有设置偏好中，跨页面重建和进程重启后仍可恢复。
+ */
+@Composable
+fun AdvancedSettingsSection(
+    title: String = "高级设置",
+    searchKey: String = title,
+    initiallyExpanded: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val context = LocalContext.current
+    val preferenceKey = "advanced_settings_expanded:$searchKey"
+    var expanded by remember(searchKey, initiallyExpanded) {
+        mutableStateOf(SettingsPreferences.getPrefsPublic(context).getBoolean(preferenceKey, initiallyExpanded))
+    }
+    val searchRequest = SettingsSearchFocus.request
+    LaunchedEffect(searchRequest, searchKey) {
+        if (searchRequest != null && searchKey in searchRequest.keys) expanded = true
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shadowElevation = 0.dp
+    ) {
+        Column(Modifier.settingsSearchAnchor(searchKey)
+            .visualMaterial(VisualStyles.current, 12.dp, level = com.kingzcheung.xime.ui.theme.MaterialLevel.RAISED)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        expanded = !expanded
+                        SettingsPreferences.getPrefsPublic(context).edit()
+                            .putBoolean(preferenceKey, expanded)
+                            .apply()
+                    }
+                    .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+                    .testTag("advanced-settings-toggle:$searchKey"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.semantics { heading() }
+                    )
+                    Text(
+                        "不常用，修改前请先了解影响",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+                Icon(
+                    imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    contentDescription = if (expanded) "收起" else "展开",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (expanded) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 16.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                content()
+            }
         }
     }
 }
@@ -133,6 +219,50 @@ internal fun SettingsNote(text: String, modifier: Modifier = Modifier, jumps: Li
         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier.padding(horizontal = 4.dp, vertical = 4.dp))
 }
 
+/** 长说明的入口：正文只保留摘要，完整规则在弹层中查看。 */
+@Composable
+internal fun SettingsHelpText(text: String, modifier: Modifier = Modifier) {
+    var showHelp by remember { mutableStateOf(false) }
+    Row(
+        modifier = modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier.size(28.dp).clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = { showHelp = true }
+            ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Filled.HelpOutline,
+                contentDescription = "查看说明",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        Text(
+            if (text.contains("字数")) "统计规则" else "查看说明",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = { showHelp = true }
+            )
+        )
+    }
+    if (showHelp) {
+        AlertDialog(
+            onDismissRequest = { showHelp = false },
+            title = { Text("详细说明", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) },
+            text = { Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            confirmButton = { TextButton(onClick = { showHelp = false }) { Text("知道了") } }
+        )
+    }
+}
+
 /** 卡片里的一行：标题、灰色第二行，右边放这一行的开关或按钮。和 [SettingsItem] 同样的字号字重，只是不带图标。 */
 @Composable
 internal fun SettingsListRow(title: String, detail: String, modifier: Modifier = Modifier,
@@ -162,13 +292,16 @@ fun SettingsItem(
     statusTone: SettingsStatusTone = SettingsStatusTone.NEUTRAL,
     /** 搜索定位和测试标签用的名字，见 [SettingsSection]。 */
     searchKey: String = title,
+    /** 较长的解释不直接铺在列表里，点击问号后在弹层中查看。 */
+    help: String? = null,
 ) {
+    var showHelp by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .settingsSearchAnchor(searchKey)
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(16.dp),
+            .padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // 图标圆角背景
@@ -191,16 +324,26 @@ fun SettingsItem(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
+                maxLines = 1
             )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            if (subtitle.isNotEmpty()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2
+                )
+            }
+        }
+        if (help != null) {
+            HelpButton(
+                onClick = { showHelp = true },
+                modifier = Modifier.size(36.dp)
             )
         }
         if (status != null) {
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(8.dp))
             Text(status, style = MaterialTheme.typography.labelMedium, color = statusTone.color(),
                 maxLines = 1, modifier = Modifier.testTag("settings-status:$searchKey"))
         }
@@ -211,6 +354,36 @@ fun SettingsItem(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+    if (showHelp && help != null) {
+        AlertDialog(
+            onDismissRequest = { showHelp = false },
+            title = { Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) },
+            text = { Text(help, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            confirmButton = {
+                TextButton(onClick = { showHelp = false }) { Text("知道了") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun HelpButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Filled.HelpOutline,
+            contentDescription = "查看说明",
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp)
+        )
     }
 }
 
@@ -248,8 +421,11 @@ fun SettingsToggleItem(
     extraCost: (@Composable () -> Unit)? = null,
     /** 暂时拨不了（如正在加载模型）：和 [lockMessage] 一样置灰不可点，但不加红字说明。 */
     enabled: Boolean = true,
+    /** 较长的解释不直接铺在列表里，点击问号后在弹层中查看。 */
+    help: String? = null,
 ) {
     val locked = lockMessage != null || !enabled
+    var showHelp by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .settingsSearchAnchor(searchKey)
@@ -259,7 +435,7 @@ fun SettingsToggleItem(
                 else if (onClick != null) Modifier.clickable(onClick = onClick)
                 else Modifier.clickable { onCheckedChange(!checked) }
             )
-            .padding(16.dp),
+            .padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -282,17 +458,25 @@ fun SettingsToggleItem(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1
             )
             // 说明为空时不占一行（如「启用开屏广告」，用户 11-16 要求不写说明）。
             if (subtitle.isNotEmpty()) Text(
                 text = settingsJumpText(subtitle, subtitleJumps, MaterialTheme.colorScheme.primary),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2
             )
             if (lockMessage != null) SettingsLockNote(lockMessage)
             costItem?.let { PerformanceCostNote(it) }
             extraCost?.invoke()
+        }
+        if (help != null) {
+            HelpButton(
+                onClick = { showHelp = true },
+                modifier = Modifier.size(36.dp)
+            )
         }
         // 说明写满一行时也不能贴着开关：和其他“标题＋说明＋开关”的行一样留 12dp。
         Spacer(modifier = Modifier.width(12.dp))
@@ -308,6 +492,16 @@ fun SettingsToggleItem(
             onCheckedChange = onCheckedChange,
             enabled = !locked,
             colors = settingsSwitchColors()
+        )
+    }
+    if (showHelp && help != null) {
+        AlertDialog(
+            onDismissRequest = { showHelp = false },
+            title = { Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) },
+            text = { Text(help, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            confirmButton = {
+                TextButton(onClick = { showHelp = false }) { Text("知道了") }
+            }
         )
     }
 }
