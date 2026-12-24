@@ -105,6 +105,8 @@ fun SettingsSection(
 fun AdvancedSettingsSection(
     title: String = "高级设置",
     searchKey: String = title,
+    /** 标题下面的一句提示，说明这一组里是什么。 */
+    hint: String = "不常用，修改前请先了解影响",
     initiallyExpanded: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -114,9 +116,12 @@ fun AdvancedSettingsSection(
         mutableStateOf(SettingsPreferences.getPrefsPublic(context).getBoolean(preferenceKey, initiallyExpanded))
     }
     val searchRequest = SettingsSearchFocus.request
+    val requested = searchRequest != null && searchKey in searchRequest.keys
     LaunchedEffect(searchRequest, searchKey) {
-        if (searchRequest != null && searchKey in searchRequest.keys) expanded = true
+        if (requested) expanded = true
     }
+    // 搜索定位时同一次组合就展开，里面的那一行才能先登记、被滚到并高亮。
+    val open = expanded || requested
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -148,19 +153,19 @@ fun AdvancedSettingsSection(
                         modifier = Modifier.semantics { heading() }
                     )
                     Text(
-                        "不常用，修改前请先了解影响",
+                        hint,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }
                 Icon(
-                    imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = if (expanded) "收起" else "展开",
+                    imageVector = if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    contentDescription = if (open) "收起" else "展开",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (expanded) {
+            if (open) {
                 HorizontalDivider(
                     modifier = Modifier.padding(start = 16.dp),
                     thickness = 0.5.dp,

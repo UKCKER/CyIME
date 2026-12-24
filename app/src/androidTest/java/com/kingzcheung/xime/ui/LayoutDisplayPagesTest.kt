@@ -33,7 +33,10 @@ class LayoutDisplayPagesTest {
         rule.onNodeWithText("九键与 14 键").assertExists()
         scrollTo(hasText("布局管理")).assertIsDisplayed()
         scrollTo(hasText("自定义按键")).assertIsDisplayed()
+        // 分体与键宽、数字键盘默认收在折叠区里，点开后才能看到里面的项。
+        scrollTo(hasTestTag("advanced-settings-toggle:分体与键宽")).performClick()
         scrollTo(hasText("分体键盘")).assertIsDisplayed()
+        scrollTo(hasTestTag("advanced-settings-toggle:数字键盘")).performClick()
         scrollTo(hasText("数字框自动数字键盘")).assertIsDisplayed()
         save("index")
     }

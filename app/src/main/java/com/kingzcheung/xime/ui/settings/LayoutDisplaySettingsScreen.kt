@@ -1,6 +1,7 @@
 package com.kingzcheung.xime.ui.settings
 
 import androidx.compose.material.icons.twotone.Gesture
+import androidx.compose.material.icons.twotone.History
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -145,13 +146,14 @@ private fun LayoutDisplayPage(
                         mutableStateOf(com.kingzcheung.xime.settings.OrientationLayouts.isEnabled(context))
                     }
                     SettingsToggleItem(Icons.TwoTone.ScreenRotation, "横竖屏分开记布局",
-                        "横屏、竖屏和折叠屏的两块屏各用各的布局",
+                        "横屏、竖屏、折叠屏各记各的布局",
                         checked = perOrientation, onCheckedChange = {
                             perOrientation = it; com.kingzcheung.xime.settings.OrientationLayouts.setEnabled(context, it)
                         })
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    SettingsItem(Icons.TwoTone.EmojiSymbols, KEY_EDITOR_TITLE, "每个键的符号和滑动动作（26 键、九键）、角标输入与反转方向、侧栏和数字行",
-                        onClick = { openKeyEditor(context) }, showArrow = true)
+                    SettingsItem(Icons.TwoTone.EmojiSymbols, KEY_EDITOR_TITLE, "每个键的符号、角标与滑动动作",
+                        onClick = { openKeyEditor(context) }, showArrow = true,
+                        help = "每个键的符号和滑动动作（26 键、九键）、角标输入与反转方向、侧栏和数字行")
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                     var punctuationCandidate by remember {
                         mutableStateOf(SettingsPreferences.isPunctuationCommitsCandidateEnabled(context))
@@ -164,17 +166,18 @@ private fun LayoutDisplayPage(
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                     var pairedSymbols by remember { mutableStateOf(SettingsPreferences.isPairedSymbolsEnabled(context)) }
                     SettingsToggleItem(Icons.TwoTone.DataObject, "输入成对符号",
-                        "输入左括号、左引号时自动补上右半边",
+                        "打左括号、左引号时自动补右半边",
                         checked = pairedSymbols, onCheckedChange = {
                             pairedSymbols = it; SettingsPreferences.setPairedSymbolsEnabled(context, it)
                         })
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                     var digitSmartPunctuation by remember { mutableStateOf(SettingsPreferences.isDigitSmartPunctuationEnabled(context)) }
                     SettingsToggleItem(Icons.TwoTone.Dialpad, "数字后标点自动半角",
-                        "数字后输入「。」「，」「：」（日语「、」）先上半角，后续非数字再转全角；关闭则原样上屏，退格一次可转半角",
+                        "数字后紧跟的标点先上半角",
                         checked = digitSmartPunctuation, onCheckedChange = {
                             digitSmartPunctuation = it; SettingsPreferences.setDigitSmartPunctuationEnabled(context, it)
-                        })
+                        },
+                        help = "数字后输入「。」「，」「：」（日语「、」）先上半角，后续非数字再转全角；关闭则原样上屏，退格一次可转半角")
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                     var emojiReturn by remember { mutableStateOf(SettingsPreferences.isEmojiReturnAfterPickEnabled(context)) }
                     SettingsToggleItem(Icons.TwoTone.EmojiEmotions, "选完 Emoji 自动返回",
@@ -193,11 +196,12 @@ private fun LayoutDisplayPage(
                 })
             }
             if (page == null) item {
-                SettingsSection(title = "分体与键宽", content = {
+                AdvancedSettingsSection(title = "分体与键宽", hint = "分体键盘、键宽与注音排列") {
                     val split = com.kingzcheung.xime.ui.keyboard.rememberKeyboardInputPreferences().splitKeyboardEnabled
                     SettingsToggleItem(SplitKeyboardIcon, "分体键盘",
-                        "26 键和 14 键分成左右两半，九键分成数字和字母两半；竖屏不分，折叠屏展开时可以分",
-                        checked = split, onCheckedChange = { SettingsPreferences.setSplitKeyboardEnabled(context, it) })
+                        "左右分成两半，竖屏不分",
+                        checked = split, onCheckedChange = { SettingsPreferences.setSplitKeyboardEnabled(context, it) },
+                        help = "26 键和 14 键分成左右两半，九键分成数字和字母两半；竖屏不分，折叠屏展开时可以分")
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                     val rightG = com.kingzcheung.xime.ui.keyboard.rememberKeyboardInputPreferences().splitRightG
                     SettingsToggleItem(Icons.TwoTone.Keyboard, "右半边也放 G 键",
@@ -228,10 +232,11 @@ private fun LayoutDisplayPage(
                         HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                         val input = com.kingzcheung.xime.ui.keyboard.rememberKeyboardInputPreferences()
                         SettingsToggleItem(Icons.TwoTone.ViewWeek, "注音键盘对齐排列",
-                            "注音键上下对齐，ㄦ 和删除键放到最下面一排；关掉是大千的交错排法",
-                            checked = input.zhuyinAligned, onCheckedChange = { input.copy(zhuyinAligned = it).save(context) })
+                            "注音键上下对齐，ㄦ 和删除键放最下排",
+                            checked = input.zhuyinAligned, onCheckedChange = { input.copy(zhuyinAligned = it).save(context) },
+                            help = "注音键上下对齐，ㄦ 和删除键放到最下面一排；关掉是大千的交错排法")
                     }
-                })
+                }
             }
             if (page == null) item {
                 SettingsSection(title = "尺寸与位置", content = {
@@ -248,68 +253,33 @@ private fun LayoutDisplayPage(
                 })
             }
             if (page == null) item {
-                SettingsSection(title = "数字键盘", content = {
+                AdvancedSettingsSection(title = "数字键盘", hint = "数字键盘、数字行与数字短语") {
                     var autoNumberKeyboard by remember {
                         mutableStateOf(SettingsPreferences.isAutoNumberKeyboardEnabled(context))
                     }
-                    Row(
-                        modifier = Modifier.settingsSearchAnchor("数字框自动数字键盘")
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "数字框自动数字键盘",
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                text = "在号码、验证码等输入框里自动打开数字键盘",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = autoNumberKeyboard,
-                            onCheckedChange = { newValue ->
-                                autoNumberKeyboard = newValue
-                                SettingsPreferences.setAutoNumberKeyboardEnabled(context, newValue)
-                            }
-                        )
-                    }
+                    SettingsToggleItem(Icons.TwoTone.Dialpad, "数字框自动数字键盘",
+                        "号码、验证码框自动弹数字键盘",
+                        checked = autoNumberKeyboard,
+                        onCheckedChange = { newValue ->
+                            autoNumberKeyboard = newValue
+                            SettingsPreferences.setAutoNumberKeyboardEnabled(context, newValue)
+                        },
+                        searchKey = "数字框自动数字键盘")
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                     // 群友 12-13：关键盘时在数字键，下次打开也在数字键。默认关（#334 要的是收起就回字母页）。
                     // 按应用记；数字框、密码框、网址邮箱框照输入框（KeyboardPageMemory）。所有布局都开（LayoutFeature.KEYBOARD_PAGE_MEMORY）。
                     var keyboardPageMemory by remember {
                         mutableStateOf(SettingsPreferences.isKeyboardPageMemoryEnabled(context))
                     }
-                    Row(
-                        modifier = Modifier.settingsSearchAnchor("记住上次停在的数字/符号页")
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "记住上次停在的数字/符号页",
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                text = "收起键盘时停在数字键盘或符号页，下次在同一个应用里打开还在这页；数字框、密码框照输入框的要求",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = keyboardPageMemory,
-                            onCheckedChange = { newValue ->
-                                keyboardPageMemory = newValue
-                                SettingsPreferences.setKeyboardPageMemoryEnabled(context, newValue)
-                            }
-                        )
-                    }
+                    SettingsToggleItem(Icons.TwoTone.History, "记住上次停在的数字/符号页",
+                        "同一应用里下次打开还停在这页",
+                        checked = keyboardPageMemory,
+                        onCheckedChange = { newValue ->
+                            keyboardPageMemory = newValue
+                            SettingsPreferences.setKeyboardPageMemoryEnabled(context, newValue)
+                        },
+                        searchKey = "记住上次停在的数字/符号页",
+                        help = "收起键盘时停在数字键盘或符号页，下次在同一个应用里打开还在这页；数字框、密码框照输入框的要求")
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                     // 数字位置（11-22 群里有人要，默认 1 2 3 在上不变）：两张小键盘图点选，见 NumberPadOrderChoice.kt。
                     NumberPadOrderChoice()
@@ -342,7 +312,7 @@ private fun LayoutDisplayPage(
                     // 打数字出短语（别人请求；11-24 起默认开）：见 service/DigitPhrases.kt。
                     var digitPhrases by remember { mutableStateOf(com.kingzcheung.xime.service.DigitPhrases.isEnabled(context)) }
                     SettingsToggleItem(Icons.TwoTone.Dialpad, "数字出短语",
-                        "打数字时，候选里给出编码相符的「我的短语」",
+                        "打数字时给出编码相符的我的短语",
                         checked = digitPhrases, onCheckedChange = {
                             digitPhrases = it
                             com.kingzcheung.xime.service.DigitPhrases.setEnabled(context, it)
@@ -352,7 +322,7 @@ private fun LayoutDisplayPage(
                     // 英文出短语（别人请求 #269，11-29 起默认开）：见 service/EnglishPhrases.kt。
                     var englishPhrases by remember { mutableStateOf(com.kingzcheung.xime.service.EnglishPhrases.isEnabled(context)) }
                     SettingsToggleItem(Icons.TwoTone.Dialpad, "英文出短语",
-                        "英文打出短语编码时，候选里给出「我的短语」",
+                        "英文打短语编码时给出我的短语",
                         checked = englishPhrases, onCheckedChange = {
                             englishPhrases = it
                             com.kingzcheung.xime.service.EnglishPhrases.setEnabled(context, it)
@@ -361,12 +331,12 @@ private fun LayoutDisplayPage(
                     // 联想常用数字（用户 11-04 要求，默认开）：见 service/NumberHistory.kt。关掉即清空记下的数字。
                     var numberHistory by remember { mutableStateOf(com.kingzcheung.xime.service.NumberHistory.isEnabled(context)) }
                     SettingsToggleItem(Icons.TwoTone.Dialpad, "联想常用数字",
-                        "打过的常用长数字，打开头时直接给出",
+                        "打过的长数字，开头时直接给出",
                         checked = numberHistory, onCheckedChange = {
                             numberHistory = it
                             com.kingzcheung.xime.service.NumberHistory.setEnabled(context, it)
                         })
-                })
+                }
             }
             if (page == "candidates") item {
                 // 11-22 他：「拼音位置这么重要的东西还是放最后?」候选词页按常用程度排：拼音显示 → 候选样式 → 候选栏按钮 → 注释；
