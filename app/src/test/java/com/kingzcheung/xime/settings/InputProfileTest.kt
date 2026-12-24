@@ -239,6 +239,18 @@ class InputProfileTest {
         assertEquals("pinyin_simp", InputProfileSelection.changeScheme(entries, entry("pinyin_simp"), InputScheme.PINYIN)?.schemaId)
     }
 
+    @Test fun `T9 and Flypy layout switches target each other regardless of entry order`() {
+        val entries = listOf("rime_ice", "double_pinyin_mspy", "t9_pinyin", "double_pinyin_flypy").map(::entry)
+        val t9 = entry("t9_pinyin")
+        val flypy = entry("double_pinyin_flypy")
+        assertEquals(flypy.schemaId,
+            InputProfileSelection.switchLayout(entries, t9, flypy.profile.layout.id)?.entry?.schemaId)
+        assertEquals(t9.schemaId,
+            InputProfileSelection.switchLayout(entries, flypy, t9.profile.layout.id)?.entry?.schemaId)
+        assertEquals("rime_ice",
+            InputProfileSelection.switchLayout(entries, flypy, InputLayout.MERGED14.id)?.entry?.schemaId)
+    }
+
     @Test fun `changing layout preserves scheme and language and refuses imaginary combinations`() {
         val entries = listOf("rime_ice", "t9_pinyin", "double_pinyin_flypy", "japanese", "japanese_kana").map(::entry)
         assertEquals("t9_pinyin", InputProfileSelection.changeLayout(entries, entry("rime_ice"), InputLayout.T9.id)?.schemaId)
