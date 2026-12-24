@@ -158,7 +158,7 @@ fun WebDavSettingsContent(onBack: () -> Unit) {
         ) {
             SettingsSection(title = "服务器", content = {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("坚果云：地址填 ${WebDav.JIANGUOYUN_URL}，账号是登录邮箱，密码在坚果云网页「账户信息 › 安全选项 › 第三方应用管理」里生成，不是登录密码。",
+                    Text("坚果云：地址填 ${WebDav.JIANGUOYUN_URL}，账号为登录邮箱，密码在网页「账户信息 › 安全选项 › 第三方应用管理」生成。",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedTextField(url, { url = it }, Modifier.fillMaxWidth().testTag("webdav-url"),
                         label = { Text("服务器地址") }, singleLine = true,
@@ -197,7 +197,7 @@ fun WebDavSettingsContent(onBack: () -> Unit) {
                     subtitle = "没固定的剪贴板记录也备份", checked = includeClipboardHistory,
                     onCheckedChange = { includeClipboardHistory = it; BackupChoices.setIncludeClipboardHistory(context, it) })
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("手机 ZIP 和跨端 JSON 保存在网盘「${folder.ifBlank { WebDav.DEFAULT_FOLDER }}/backups」。JSON 不含剪贴板和密码，文件未加密，请妥善保管。",
+                    Text("文件存于网盘「${folder.ifBlank { WebDav.DEFAULT_FOLDER }}/backups」；JSON 不含剪贴板和密码，未加密。",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Button(enabled = configured && busy == null, modifier = Modifier.weight(1f).testTag("webdav-upload"), onClick = {

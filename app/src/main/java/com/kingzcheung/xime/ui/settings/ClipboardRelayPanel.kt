@@ -56,7 +56,7 @@ fun ClipboardRelayPanel(onOpenWebDav: () -> Unit = {}) {
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text("通过网盘同步")
-                    Text("不在同一个 Wi-Fi 时，经你自己的网盘（WebDAV）同步，内容加密后才上传。",
+                    Text("不在同一 Wi-Fi 时经自己的网盘（WebDAV）同步，加密后上传。",
                         style = MaterialTheme.typography.bodySmall)
                 }
                 Switch(checked = enabled || editing, modifier = Modifier.testTag("relay-switch"), onCheckedChange = { on ->
@@ -79,7 +79,7 @@ fun ClipboardRelayPanel(onOpenWebDav: () -> Unit = {}) {
                     style = MaterialTheme.typography.bodyMedium)
                 if (code.isNotEmpty()) Text("同步码已填写，保存后加入同步。", style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(value = code, onValueChange = { code = it }, label = { Text("同步码（可选）") }, singleLine = true,
-                    supportingText = { Text("加入已有同步时，在另一台设备上点击「显示同步码」，然后扫码或粘贴同步码。留空则新建同步。") },
+                    supportingText = { Text("在另一台设备点「显示同步码」后扫码或粘贴；留空则新建同步。") },
                     modifier = Modifier.fillMaxWidth().testTag("relay-code"))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(enabled = !saving, modifier = Modifier.weight(1f).testTag("relay-save"), onClick = {
