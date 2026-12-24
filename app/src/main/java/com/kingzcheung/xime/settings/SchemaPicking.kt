@@ -52,7 +52,10 @@ object SchemaPicking {
             it.schemaId == pairedId && it.profile.mode == InputMode.KEYBOARD &&
                 it.profile.language == current.profile.language
         } ?: return compatible
-        return (compatible + paired).distinctBy { it.schemaId }
+        val pairOrder = listOf("t9_pinyin", "double_pinyin_flypy")
+        val all = (compatible + paired).distinctBy { it.schemaId }
+        return pairOrder.mapNotNull { id -> all.firstOrNull { it.schemaId == id } } +
+            all.filterNot { it.schemaId in pairOrder }
     }
 
     /** 启用关着的方案：组合（如小鹤 14 键）连同它需要的双拼和 14 键一起启用，并打开方案的语言。读写文件，在 IO 线程调用。 */
