@@ -74,7 +74,7 @@ internal fun AuxCodeSettingsContent(back: () -> Unit) {
     KeyboardSettingsScaffold("辅助码", back, preview = true, modifier = Modifier.testTag("aux-code-settings")) { modifier ->
         Column(modifier.settingsVerticalScroll().padding(horizontal = 16.dp).padding(bottom = 88.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("字形、笔画与声调可各自独立开启，均不会自动显示「辅」键，所有辅助码均按正常字符逐键退格回删。独立四码音形方案（小鹤音形、五笔、仓颉）在「语言与方案」中直接启用，无需在此配置。",
+            Text("字形、笔画与声调可以分别开启，互不影响；均不显示「辅」键，按正常字符逐键退格。",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Column(Modifier.settingsSearchAnchor("形码")) {
@@ -83,37 +83,40 @@ internal fun AuxCodeSettingsContent(back: () -> Unit) {
                     HorizontalDivider()
                     SettingsToggleItem(Icons.TwoTone.AutoAwesome, "双拼直接辅助",
                         when {
-                            !direct || !hasDirectSource -> "关闭 · 不做无引导直接拆码"
-                            hasShapeTable -> "直接辅助 · 双拼两码后直接敲 1–2 键形码（如 xnld），切回全拼自动停用，不显示「辅」键"
-                            else -> "直接辅助 · 双拼两码后直接敲五笔画 hspnz，不显示「辅」键"
+                            !direct || !hasDirectSource -> "关闭"
+                            hasShapeTable -> "双拼两码后敲 1–2 键形码"
+                            else -> "双拼两码后敲五笔画"
                         },
                         checked = direct && hasDirectSource,
                         lockMessage = if (!hasDirectSource) "请先选择形码表或开启候选页笔画按钮" else null,
                         onCheckedChange = { on ->
                             prefs.edit().putBoolean(AuxCodeController.AUTO_KEY, on).apply()
                             direct = on
-                        })
+                        },
+                        help = if (hasShapeTable) "双拼两码后直接敲 1–2 键形码（如 xnld），切回全拼自动停用，不显示「辅」键。"
+                        else "双拼两码后直接敲五笔画 hspnz，不显示「辅」键。")
                     HorizontalDivider()
                     // 12-13：全拼直接辅助默认关。全拼两码会撞简拼（xiaold 也是「小老弟」），只认拼音里不会出现的两码。
                     SettingsToggleItem(Icons.TwoTone.AutoAwesome, "全拼直接辅助",
-                        if (!fullPinyinDirect || !hasShapeTable) "关闭 · 全拼用分号（xiao;ld）或大写（xiaoLD）补形码"
-                        else "全拼打完拼音直接接两码形码（如 xiaold → 小），只认拼音里不会出现的两码（ld、nz 可以，zh、an 会当拼音）；" +
-                            "完整拼音照常，和简拼撞码时常用词仍排前（xiaold 也是「小老弟」），不显示「辅」键",
+                        if (!fullPinyinDirect || !hasShapeTable) "关闭 · 全拼用分号或大写补形码"
+                        else "全拼打完拼音直接接两码形码",
                         checked = fullPinyinDirect && hasShapeTable,
                         lockMessage = if (!hasShapeTable) "请先选择形码表" else null,
                         onCheckedChange = { on ->
                             prefs.edit().putBoolean(AuxCodeController.FULL_PINYIN_AUTO_KEY, on).apply()
                             fullPinyinDirect = on
-                        })
+                        },
+                        help = "全拼打完拼音直接接两码形码（如 xiaold → 小），只认拼音里不会出现的两码（ld、nz 可以，zh、an 会当拼音）；完整拼音照常，和简拼撞码时常用词仍排前（xiaold 也是「小老弟」），不显示「辅」键。关闭时全拼用分号（xiao;ld）或大写（xiaoLD）补形码。")
                     HorizontalDivider()
                     SettingsToggleItem(Icons.TwoTone.Abc, "大写字母输入形码",
-                        "全拼与双拼打拼音时用 Shift 或长按输入大写字母筛形码（如 xiaoLD、xnLD；开启后组词中按 Shift 不再直接切英文首字母），空闲与大写锁定仍正常输入英文",
+                        "用 Shift 或长按输入大写字母筛形码",
                         checked = uppercaseAux && hasShapeTable,
                         lockMessage = if (!hasShapeTable) "请先选择形码表" else null,
                         onCheckedChange = { on ->
                             prefs.edit().putBoolean(AuxCodeController.UPPERCASE_KEY, on).apply()
                             uppercaseAux = on
-                        })
+                        },
+                        help = "全拼与双拼打拼音时用 Shift 或长按输入大写字母筛形码（如 xiaoLD、xnLD）；开启后组词中按 Shift 不再直接切英文首字母，空闲与大写锁定仍正常输入英文。")
                 }
             }
 
@@ -121,11 +124,12 @@ internal fun AuxCodeSettingsContent(back: () -> Unit) {
                 // 12-18 一件事一个名字：「打拼音时划笔画」指键盘上划笔画（键上手势的一项），这里是展开候选页底下那排笔画按钮。
                 Column(Modifier.settingsSearchAnchor("候选页笔画按钮")) {
                     SettingsToggleItem(Icons.TwoTone.FilterAlt, "候选页笔画按钮",
-                        "展开候选页底部显示一丨丿丶乛五个按钮筛字，引导键后输入 hspnz 也能筛",
+                        "候选页底部显示五个笔画按钮",
                         checked = stroke, onCheckedChange = { on ->
                             prefs.edit().putBoolean(AuxCodeController.STROKE_KEY, on).apply()
                             stroke = on
-                        })
+                        },
+                        help = "展开候选页底部显示 一丨丿丶乛 五个按钮筛字，引导键后输入 hspnz 也能筛。")
                 }
                 HorizontalDivider()
                 // 「键上手势」里「打拼音时划笔画」那一项：同一个名字，开关管所有能开它的键盘（12-18）。
@@ -141,35 +145,38 @@ internal fun AuxCodeSettingsContent(back: () -> Unit) {
             SettingsSection(title = "声调辅助") {
                 Column(Modifier.settingsSearchAnchor("声调筛选")) {
                     SettingsToggleItem(Icons.TwoTone.GraphicEq, "声调筛选",
-                        "配合分号键、「辅」键或实体键盘 ` 引导输入 1–5（或右手对称 6–9、0）按声调筛字",
+                        "输入 1–5 按声调筛字",
                         checked = tone, onCheckedChange = { on ->
                             prefs.edit().putBoolean(AuxCodeController.TONE_KEY, on).apply()
                             tone = on
-                        })
+                        },
+                        help = "配合分号键、「辅」键或实体键盘 ` 引导输入 1–5（或右手对称 6–9、0）按声调筛字。")
                 }
                 HorizontalDivider()
                 Column(Modifier.settingsSearchAnchor("数字键直接打声调")) {
                     SettingsToggleItem(Icons.TwoTone.Dialpad, "数字键直接打声调",
-                        "触屏布局通用：打拼音后输入左手 1–5 或右手对称 6–9、0 直接给当前音节标 1–5 声（含九键长按数字、角标数字与数字行）；物理键盘保持数字选词，用 ; 或 ` 引导声调",
+                        "数字键直接给当前音节标声调",
                         checked = toneDigits, onCheckedChange = { on ->
                             prefs.edit().putBoolean(AuxCodeController.TONE_DIGITS_KEY, on).apply()
                             toneDigits = on
-                        })
+                        },
+                        help = "触屏布局通用：打拼音后输入左手 1–5 或右手对称 6–9、0 直接给当前音节标 1–5 声（含九键长按数字、角标数字与数字行）；物理键盘保持数字选词，用 ; 或 ` 引导声调。")
                 }
             }
 
             SettingsSection(title = "引导入口") {
                 SettingsToggleItem(Icons.TwoTone.Code, "分号键引导辅助码",
-                    if (currentSchemaUsesSemicolon)
-                        "当前双拼方案已将 ; 用作 ing 韵母，打字中分号优先输入韵母；全拼与其他双拼可按 ; 引导已开启的形码、笔画或声调"
-                    else
-                        "打拼音时按 ; 引导已开启的形码、五笔画 hspnz 或声调（如 xiao;ld），空闲按 ; 正常输入分号，不显示「辅」键",
+                    if (currentSchemaUsesSemicolon) "当前方案用 ; 打 ing，优先输入韵母"
+                    else "打拼音时按 ; 引导辅助码",
                     checked = semicolonAux && hasGuidedSource,
                     lockMessage = if (!hasGuidedSource) "请先选择形码表，或开启候选页笔画按钮、声调筛选" else null,
                     onCheckedChange = { on ->
                         prefs.edit().putBoolean(AuxCodeController.SEMICOLON_KEY, on).apply()
                         semicolonAux = on
-                    })
+                    },
+                    help = if (currentSchemaUsesSemicolon)
+                        "当前双拼方案已将 ; 用作 ing 韵母，打字中分号优先输入韵母；全拼与其他双拼可按 ; 引导已开启的形码、笔画或声调。"
+                    else "打拼音时按 ; 引导已开启的形码、五笔画 hspnz 或声调（如 xiao;ld）；空闲按 ; 正常输入分号，不显示「辅」键。")
                 SettingsNote(
                     if (keyboardPrefs.qwertySemicolonKey || currentSchemaUsesSemicolon)
                         "26 键中排分号键已开启，可在「键盘布局 › 26 键」或自定义布局编辑中统一调整"
@@ -179,13 +186,14 @@ internal fun AuxCodeSettingsContent(back: () -> Unit) {
                 )
                 HorizontalDivider()
                 SettingsToggleItem(Icons.TwoTone.TouchApp, "候选栏显示「辅」键",
-                    "打拼音时候选栏右侧显示独立「辅」按钮，点按后输入形码或弹出已开启的笔画/声调小键盘",
+                    "候选栏右侧显示「辅」按钮",
                     checked = showChip && hasGuidedSource,
                     lockMessage = if (!hasGuidedSource) "请先选择形码表，或开启候选页笔画按钮、声调筛选" else null,
                     onCheckedChange = { on ->
                         prefs.edit().putBoolean(AuxCodeController.CHIP_KEY, on).apply()
                         showChip = on
-                    })
+                    },
+                    help = "打拼音时候选栏右侧显示独立「辅」按钮，点按后输入形码或弹出已开启的笔画/声调小键盘。")
             }
         }
     }
