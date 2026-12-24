@@ -84,11 +84,11 @@ object SchemaPicking {
         scope.launch {
             val ok = try {
                 deploymentMutex.withLock {
-                if (generation != pickGeneration.get()) return@launch
-                enable(app, schemaId)
-                KeysConfigHelper.loadConfig(app)
-                com.kingzcheung.xime.ui.theme.KeyboardThemes.reload(app)
-                com.kingzcheung.xime.rime.RimeConfigHelper.redeploy(app)
+                    if (generation != pickGeneration.get()) return@launch
+                    enable(app, schemaId)
+                    KeysConfigHelper.loadConfig(app)
+                    com.kingzcheung.xime.ui.theme.KeyboardThemes.reload(app)
+                    com.kingzcheung.xime.rime.RimeConfigHelper.redeploy(app)
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
