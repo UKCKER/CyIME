@@ -61,9 +61,11 @@ class InputProfileSelectorsTest {
         rule.runOnIdle { assertEquals(listOf("t9_pinyin"), confirmed) }
         rule.onNodeWithTag("profile-layout-list:list").performScrollToKey("qwerty")
         rule.onNodeWithTag("panel-layout:qwerty").performClick()
-        rule.runOnIdle { assertEquals(listOf("t9_pinyin", "rime_ice"), confirmed) }
-        rule.onNodeWithTag("panel-scheme:double_pinyin_flypy").assertIsDisplayed().performClick()
-        rule.runOnIdle { assertEquals(listOf("t9_pinyin", "rime_ice", "double_pinyin_flypy"), confirmed) }
+        rule.runOnIdle { assertEquals(listOf("t9_pinyin", "double_pinyin_flypy"), confirmed) }
+        rule.onNodeWithTag("panel-scheme:rime_ice").assertIsDisplayed().performClick()
+        rule.runOnIdle { assertEquals(listOf("t9_pinyin", "double_pinyin_flypy", "rime_ice"), confirmed) }
+        rule.onNodeWithTag("panel-scheme:double_pinyin_flypy").performClick()
+        rule.runOnIdle { assertEquals("double_pinyin_flypy", confirmed.last()) }
         rule.onNodeWithTag("profile-layout-list:list").performScrollToKey("qwerty_14")
         rule.onNodeWithTag("panel-layout:qwerty_14").performClick()
         rule.runOnIdle { assertEquals("pinyin_14jian", confirmed.last()) }
