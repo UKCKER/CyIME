@@ -42,10 +42,12 @@ fun HardwareKeyboardSettingsContent(onBack: () -> Unit) {
                 HardwareOption("单独轻按 Shift", "在当前语言和英文之间切换", options.shiftTap) { save("shift_tap", it) }
             }
 
-            SettingsSection(title = "工具快捷键") {
-                HardwareOption("Ctrl / Alt 组合键", "关闭后，由当前应用处理组合键", options.toolShortcuts,
-                    help = "关闭后，Ctrl、Alt 组合键交回当前应用处理。\n\n常用组合键：Ctrl + . 切换标点，Ctrl + 回车发送，Alt + V 打开剪贴板，Alt + H 语音输入，SYM 键切换符号页。") {
-                    save("tool_shortcuts", it)
+            Column(Modifier.settingsSearchAnchor("工具快捷键")) {
+                SettingsSection(title = "工具快捷键") {
+                    HardwareOption("Ctrl / Alt 组合键", "关闭后，由当前应用处理组合键", options.toolShortcuts,
+                        help = "关闭后，Ctrl、Alt 组合键交回当前应用处理。\n\n常用组合键：Ctrl + . 切换标点，Ctrl + 回车发送，Alt + V 打开剪贴板，Alt + H 语音输入，SYM 键切换符号页。") {
+                        save("tool_shortcuts", it)
+                    }
                 }
             }
 

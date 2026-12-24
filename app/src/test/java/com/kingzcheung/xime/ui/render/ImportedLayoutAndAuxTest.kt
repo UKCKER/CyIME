@@ -56,10 +56,10 @@ class ImportedLayoutAndAuxTest {
         AppFonts.initialize(app)
         rule.setContent { XimeTheme(darkTheme = false) { AuxCodeSettingsContent {} } }
         fun choose() = rule.onNodeWithText("双拼直接辅助").performScrollTo().performClick()
-        rule.onNodeWithText("直接辅助 · 双拼两码后直接敲 1–2 键形码（如 xnld），切回全拼自动停用，不显示「辅」键").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("双拼两码后敲 1–2 键形码").performScrollTo().assertIsDisplayed()
         shot("direct")
         choose()
-        rule.onNodeWithText("关闭 · 不做无引导直接拆码").assertIsDisplayed()
+        rule.onNodeWithText("关闭").assertIsDisplayed()
         assertFalse(prefs.getBoolean(AuxCodeController.AUTO_KEY, true))
         shot("indirect")
         choose()
