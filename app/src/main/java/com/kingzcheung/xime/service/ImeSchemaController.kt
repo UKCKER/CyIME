@@ -829,20 +829,24 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
     internal fun switchSchema(schemaId: String, stayInHandwriting: Boolean = true, quiet: Boolean = false,
                               fromPending: Boolean = false) {
         if (service.editorInputPolicy.locksNativeInput) return
+        val request = if (fromPending) schemaSwitchRequests.current() else schemaSwitchRequests.next()
         // 切方案/语言前先定格正在组合的韩语音节，避免组合区遗留到新语言里。
         service.keyRouter.finishHangulComposition(finishSpan = true)
         // 等着换的方案还没好，用户又点了别的：不等了，「正在准备」跟着去掉。
-        if (!fromPending && pendingSchema != null && pendingSchema != schemaId) clearPending()
+        if (!fromPending && pendingSchema != null) clearPending()
         if (schemaId == com.kingzcheung.xime.settings.InputModes.ENGLISH) {
             service.keyRouter.postRimeJob {
+                if (!schemaSwitchRequests.isCurrent(request)) return@postRimeJob
                 // 点的是「英文 · 直接输入」：记下这个选择，之后语言键切英文也用直接输入（不是单词方案）。
                 if (!service.editorInputPolicy.scoped) InputModes.selectProfile(service, InputModes.ENGLISH, InputLanguage.ENGLISH)
                 if (!service.rimeEngine.isAsciiMode() && !switchInputMethod(targetLanguage = InputLanguage.ENGLISH,
                         englishProfile = InputModes.ENGLISH)) return@postRimeJob
+                if (!schemaSwitchRequests.isCurrent(request)) return@postRimeJob
                 val engineSchema = service.rimeEngine.getCurrentSchema()
                 service.editorInputPolicy.choose(true, engineSchema)
                 service.sessionController.persistSchemaOption("ascii_mode", true)
                 withContext(Dispatchers.Main) {
+                    if (!schemaSwitchRequests.isCurrent(request)) return@withContext
                     val keepHandwriting = stayInHandwriting && handwritingOpen()
                     com.kingzcheung.xime.handwriting.HandwritingEngine.release()
                     service.keyboardViewModel.discardTemporaryHandwriting()
@@ -891,12 +895,14 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
         // 显式选择语言方案与普通按键串行，成功后一次性更新引擎、页面和模式记忆。
         service.keyRouter.postRimeJob {
             try {
+                if (!schemaSwitchRequests.isCurrent(request)) return@postRimeJob
                 val targetLanguage = InputModes.languageOf(schemaId, service.uiState.value.schemas)
                 if (targetLanguage !in LanguagePreferences.enabled(service)) return@postRimeJob
                 // 长按语言列表换语言：和语言键一样先结束没打完的拼音，不留在新键盘的候选栏里（12-07 平板：
                 // 中文打着 bu ga 选德语，德语键盘上方还挂着「不尴 不大」；越南语的 qweas 带回了中文 14 键）。
                 // 同一语言里换布局不动。
                 if (targetLanguage != currentLanguage() && !finishInputBeforeLanguageChange()) return@postRimeJob
+                if (!schemaSwitchRequests.isCurrent(request)) return@postRimeJob
                 val englishSource = if (targetLanguage == InputLanguage.ENGLISH)
                     service.uiState.value.nativeKeyboardLayout() else null
                 applyPageSizeSetting(schemaId)
@@ -905,6 +911,7 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
                     val preparing = service.rimeEngine.isMaintaining() ||
                         com.kingzcheung.xime.rime.SchemaChangeApplier.applying.value
                     withContext(Dispatchers.Main) {
+                        if (!schemaSwitchRequests.isCurrent(request)) return@withContext
                         when {
                             preparing -> holdUntilPrepared(schemaId)
                             fromPending -> failPending(schemaId, RimeConfigHelper.deploymentProblem(service)
@@ -922,6 +929,7 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
                 // 同 switchInputMethod：长按语言列表从英文选别的语言时，名字和退出英文同一帧换上，不闪旧方案名。
                 val switchedName = SchemaManager.getSchemaDisplayName(service, schemaId) ?: schemaId
                 withContext(Dispatchers.Main) {
+                    if (!schemaSwitchRequests.isCurrent(request)) return@withContext
                     // 换上了（等着的那个，或者用户改点了别的能用的方案）：去掉「正在准备」。
                     clearPending()
                     val keepHandwriting = stayInHandwriting && handwritingOpen()
@@ -944,6 +952,7 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
                     service.updateUI()
                     if (!quiet) Toast.makeText(service, "已切换输入方案", Toast.LENGTH_SHORT).show()
                 }
+                if (!schemaSwitchRequests.isCurrent(request)) return@postRimeJob
                 // 显示状态同步后再回写标点宽度：此处 uiState 可能还残留英文态，
                 // 显式 asciiMode=false，保证中文/日文方案按用户选择输出标点。
                 service.sessionController.applyPunctuationWidth(asciiMode = false)
@@ -959,6 +968,7 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
      * 当前键盘不盖住；部署失败或等太久就明说（用户 11-23：点了切换没反应，十几秒后才换过去，也不知道成没成）。
      * 只在主线程读写。
      */
+    private val schemaSwitchRequests = SchemaSwitchRequestGate()
     private var pendingSchema: String? = null
     private var pendingRevision = 0L
     private var pendingTimeout: kotlinx.coroutines.Job? = null
@@ -1078,3 +1088,11 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
  */
 internal fun pendingCanResume(applying: Boolean, maintaining: Boolean, deploying: Boolean, inputReady: Boolean): Boolean =
     !applying && !maintaining && !deploying && inputReady
+
+/** Only the latest explicit schema selection may publish queued switch results. */
+internal class SchemaSwitchRequestGate {
+    private val revision = java.util.concurrent.atomic.AtomicLong()
+    fun next(): Long = revision.incrementAndGet()
+    fun current(): Long = revision.get()
+    fun isCurrent(request: Long): Boolean = revision.get() == request
+}
