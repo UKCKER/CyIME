@@ -826,9 +826,12 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
      * 从布局选择里点了布局时为 false，回到所选键盘（平板复现：手写时点 26 键仍停在手写）。
      * [quiet]：设置页已经说了换成什么（[com.kingzcheung.xime.settings.ImeSchemaRequests]），不再弹「已切换输入方案」。
      */
+    private val schemaRequestGeneration = java.util.concurrent.atomic.AtomicLong()
+
     internal fun switchSchema(schemaId: String, stayInHandwriting: Boolean = true, quiet: Boolean = false,
                               fromPending: Boolean = false) {
         if (service.editorInputPolicy.locksNativeInput) return
+        val requestGeneration = schemaRequestGeneration.incrementAndGet()
         // 切方案/语言前先定格正在组合的韩语音节，避免组合区遗留到新语言里。
         service.keyRouter.finishHangulComposition(finishSpan = true)
         // 等着换的方案还没好，用户又点了别的：不等了，「正在准备」跟着去掉。
@@ -891,6 +894,7 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
         // 显式选择语言方案与普通按键串行，成功后一次性更新引擎、页面和模式记忆。
         service.keyRouter.postRimeJob {
             try {
+                if (requestGeneration != schemaRequestGeneration.get()) return@postRimeJob
                 val targetLanguage = InputModes.languageOf(schemaId, service.uiState.value.schemas)
                 if (targetLanguage !in LanguagePreferences.enabled(service)) return@postRimeJob
                 // 长按语言列表换语言：和语言键一样先结束没打完的拼音，不留在新键盘的候选栏里（12-07 平板：
@@ -915,6 +919,7 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
                     }
                     return@postRimeJob
                 }
+                if (requestGeneration != schemaRequestGeneration.get()) return@postRimeJob
                 // 英文是独立入口；选中中文/日语方案必须退出此前遗留的 ASCII 模式。
                 service.rimeEngine.setOption("ascii_mode", false)
                 service.editorInputPolicy.choose(false, schemaId)
@@ -922,6 +927,7 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
                 // 同 switchInputMethod：长按语言列表从英文选别的语言时，名字和退出英文同一帧换上，不闪旧方案名。
                 val switchedName = SchemaManager.getSchemaDisplayName(service, schemaId) ?: schemaId
                 withContext(Dispatchers.Main) {
+                    if (requestGeneration != schemaRequestGeneration.get()) return@withContext
                     // 换上了（等着的那个，或者用户改点了别的能用的方案）：去掉「正在准备」。
                     clearPending()
                     val keepHandwriting = stayInHandwriting && handwritingOpen()
