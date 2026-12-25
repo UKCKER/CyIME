@@ -91,6 +91,11 @@ object InputProfileSelection {
     /** 点布局即切换：优先保持当前方案（含变体），没有时取同类编码，再没有取排在最前的方案。 */
     fun switchLayout(entries: List<SchemaInfo>, current: SchemaInfo, layoutId: String,
         all: List<SchemaInfo> = entries): LayoutSwitch? {
+        // Selecting the current layout must never change the backend schema, even if
+        // a custom layout binding makes both members of a pair offer the same layout.
+        if (current.profile.layout.id == layoutId && entries.any { it.schemaId == current.schemaId }) {
+            return LayoutSwitch(current, true)
+        }
         // The requested T9/Flypy pair has an explicit layout mapping. Do not let
         // another full-pinyin or double-pinyin entry win through list ordering.
         val pairedId = when (current.schemaId) {

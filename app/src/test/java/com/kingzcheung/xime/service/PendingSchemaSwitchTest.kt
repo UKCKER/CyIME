@@ -11,6 +11,14 @@ class PendingSchemaSwitchTest {
         assertTrue(pendingCanResume(applying = false, maintaining = false, deploying = false, inputReady = true))
     }
 
+    @Test fun resumesWhenUiAndEngineDisagree() {
+        val target = "double_pinyin_flypy"
+        assertFalse(pendingNeedsSwitch(target, target, target, asciiMode = false))
+        assertTrue(pendingNeedsSwitch(target, target, "t9_pinyin", asciiMode = false))
+        assertTrue(pendingNeedsSwitch(target, "t9_pinyin", target, asciiMode = false))
+        assertTrue(pendingNeedsSwitch(target, target, target, asciiMode = true))
+    }
+
     @Test fun waitsWhileAnythingIsStillPreparing() {
         assertFalse(pendingCanResume(applying = true, maintaining = false, deploying = false, inputReady = true))
         assertFalse(pendingCanResume(applying = false, maintaining = true, deploying = false, inputReady = true))

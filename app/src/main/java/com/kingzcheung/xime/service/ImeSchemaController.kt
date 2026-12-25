@@ -1023,7 +1023,8 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
     internal fun resumePendingSwitch() {
         val id = pendingSchema ?: return
         clearPending()
-        if (service.uiState.value.currentSchemaId == id && !service.uiState.value.isAsciiMode) return
+        if (!pendingNeedsSwitch(id, service.uiState.value.currentSchemaId,
+                service.rimeEngine.getCurrentSchema(), service.uiState.value.isAsciiMode)) return
         switchSchema(id, stayInHandwriting = false, fromPending = true)
     }
 
@@ -1079,6 +1080,10 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
         const val PENDING_POLL_MS = 300L
     }
 }
+
+/** A deployment may leave the UI on the target while the native engine is on another schema. */
+internal fun pendingNeedsSwitch(target: String, uiSchema: String, engineSchema: String, asciiMode: Boolean): Boolean =
+    asciiMode || uiSchema != target || engineSchema != target
 
 /**
  * 点了还在部署的方案、等着换上时：没有方案在应用、引擎没在编译、键盘不在重新准备、按键能进队列，就可以换了。
