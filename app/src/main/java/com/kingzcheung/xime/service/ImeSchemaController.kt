@@ -909,6 +909,7 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
                     val preparing = service.rimeEngine.isMaintaining() ||
                         com.kingzcheung.xime.rime.SchemaChangeApplier.applying.value
                     withContext(Dispatchers.Main) {
+                        if (requestGeneration != schemaRequestGeneration.get()) return@withContext
                         when {
                             preparing -> holdUntilPrepared(schemaId)
                             fromPending -> failPending(schemaId, RimeConfigHelper.deploymentProblem(service)
