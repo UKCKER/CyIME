@@ -1008,6 +1008,7 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
 
     /** 「正在准备」里点了「先不换」。 */
     internal fun cancelPendingSwitch() {
+        schemaRequestGeneration.incrementAndGet()
         pendingSchema?.let { FileLogger.w(XimeInputMethodService.TAG, "pending switch to $it cancelled by user") }
         clearPending()
     }
